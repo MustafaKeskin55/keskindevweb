@@ -885,6 +885,9 @@ export default {
       if (pathname === '/admin') {
         return env.ASSETS.fetch(new Request(new URL('/admin.html', request.url), request));
       }
+      if (pathname === '/privacy' || pathname === '/gizlilik' || pathname === '/privacy-policy') {
+        return env.ASSETS.fetch(new Request(new URL('/privacy.html', request.url), request));
+      }
 
       let assetRes = await env.ASSETS.fetch(request);
       if (assetRes.status === 404 && !pathname.startsWith('/api/')) {
