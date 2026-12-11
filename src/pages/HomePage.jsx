@@ -17,6 +17,65 @@ import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/ap
 
 const COVER_COLORS = ['#7cc4ff', '#ffc53d', '#ff8a65', '#8bd17c', '#c9a7ff', '#ffd6e0'];
 
+const WEB_PROJECTS = [
+  {
+    id: 'mumin-pusulasi',
+    slug: 'mumin-pusulasi',
+    name: 'Mümin Pusulası',
+    category: 'Mobil & Web',
+    shortDescription: 'Ezan vakitleri, kıble pusulası ve masaüstü widget destekli mobil ve web platformu.',
+    platforms: ['Android', 'Web'],
+    links: {
+      webDemo: 'https://muminpusulasi.keskindev.com/',
+      playStore: 'https://play.google.com/store/apps/details?id=com.muminpusulasi.app'
+    }
+  },
+  {
+    id: 'ticko',
+    slug: 'ticko',
+    name: 'TICKO',
+    category: 'Üretkenlik',
+    shortDescription: 'Odaklanma zamanlayıcısı, Co-Focus odaları, alarmlar, notlar ve başarımlar sunan üretkenlik uygulaması.',
+    platforms: ['Android', 'iOS', 'Web'],
+    links: {
+      webDemo: 'https://ticko.keskindev.com/'
+    }
+  },
+  {
+    id: 'site-yonetimi',
+    slug: 'site-yonetimi',
+    name: 'Site Yönetimi',
+    category: 'SaaS & Otomasyon',
+    shortDescription: 'Apartman ve site aidat tahsilatı, kasa takibi, duyuru ve dijital yönetim otomasyonu.',
+    platforms: ['Web', 'Mobil'],
+    links: {
+      webDemo: 'https://siteyonetim.keskindev.com/'
+    }
+  },
+  {
+    id: 'organik-tarim',
+    slug: 'organik-tarim',
+    name: 'Organik Tarım',
+    category: 'Web Platformu',
+    shortDescription: 'Tarım ve organik ürün süreçleri için geliştirilmiş modern dijital web platformu.',
+    platforms: ['Web'],
+    links: {
+      webDemo: 'https://projectorganiktarim.keskindev.com/'
+    }
+  },
+  {
+    id: 'stokbi',
+    slug: 'stokbi',
+    name: 'Stokbi',
+    category: 'Stok & Otomasyon',
+    shortDescription: 'İşletmeler için hızlı stok, envanter ve ürün takip web uygulaması.',
+    platforms: ['Web'],
+    links: {
+      webDemo: 'https://stokbi-web.mustafakeskin2655.workers.dev/'
+    }
+  }
+];
+
 const SOCIAL_META = [
   { key: 'youtube', label: 'YouTube', Icon: Play },
   { key: 'instagram', label: 'Instagram', Icon: Camera },
@@ -66,6 +125,30 @@ export default function HomePage() {
     () => SOCIAL_META.filter((item) => safeUrl(social[item.key])),
     [social]
   );
+
+  const mergedApps = useMemo(() => {
+    const byKey = new Map();
+    WEB_PROJECTS.forEach((p) => byKey.set(p.slug, p));
+    (apps || []).forEach((a) => {
+      const key = (a.slug || a.id || '').toLowerCase();
+      const base = byKey.get(key);
+      if (base) {
+        byKey.set(key, {
+          ...base,
+          ...a,
+          shortDescription: key === 'ticko' ? base.shortDescription : (a.shortDescription || base.shortDescription),
+          links: {
+            playStore: a.links?.playStore || base.links?.playStore || '',
+            appStore: a.links?.appStore || base.links?.appStore || '',
+            webDemo: a.links?.webDemo || base.links?.webDemo || ''
+          }
+        });
+      } else {
+        byKey.set(key || a.id, a);
+      }
+    });
+    return Array.from(byKey.values());
+  }, [apps]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -392,19 +475,21 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Apps */}
-        {apps && apps.length > 0 && (
+        {/* Apps & Web Projects */}
+        {mergedApps.length > 0 && (
           <section id="uygulamalar" className="bg-paper-alt py-16 md:py-24">
             <div className="mx-auto max-w-[1200px] px-6">
               <div className="mb-10">
                 <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[36px]">
-                  Uygulamalar
+                  Uygulamalar ve Web Projeleri
                 </h2>
-                <p className="mt-2 text-ink-muted">KeskinDev tarafından geliştirilen mobil uygulamalar ve otomasyon yazılımları</p>
+                <p className="mt-2 text-ink-muted">KeskinDev tarafından geliştirilen mobil uygulamalar, web siteleri ve otomasyon yazılımları</p>
               </div>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {apps.map((a) => {
-                  const link = safeUrl(a.links?.playStore) || safeUrl(a.links?.appStore) || safeUrl(a.links?.webDemo);
+                {mergedApps.map((a) => {
+                  const web = safeUrl(a.links?.webDemo);
+                  const play = safeUrl(a.links?.playStore);
+                  const appStore = safeUrl(a.links?.appStore);
                   return (
                     <article key={a.id} className="flex flex-col gap-2 rounded-2xl border border-ink/10 bg-card p-6">
                       <div className="flex items-baseline justify-between gap-3">
@@ -419,17 +504,39 @@ export default function HomePage() {
                           </span>
                         ))}
                       </div>
-                      {link && (
-                        <a
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-auto inline-flex items-center gap-1 self-start border-b-2 border-sun pt-3 text-[15px] font-medium text-ink"
-                        >
-                          <span>İndir</span>
-                          <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-                        </a>
-                      )}
+                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
+                        {web && (
+                          <a
+                            href={web}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 border-b-2 border-sun pb-0.5 text-[15px] font-medium text-ink"
+                          >
+                            <span>Web sitesi</span>
+                            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                          </a>
+                        )}
+                        {play && (
+                          <a
+                            href={play}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 border-b border-ink/25 pb-0.5 text-[14px] font-medium text-ink-2 hover:border-ink hover:text-ink"
+                          >
+                            <span>Google Play</span>
+                          </a>
+                        )}
+                        {appStore && (
+                          <a
+                            href={appStore}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 border-b border-ink/25 pb-0.5 text-[14px] font-medium text-ink-2 hover:border-ink hover:text-ink"
+                          >
+                            <span>App Store</span>
+                          </a>
+                        )}
+                      </div>
                     </article>
                   );
                 })}
@@ -593,10 +700,9 @@ export default function HomePage() {
 
       <footer className="border-t border-ink/10 py-8">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-6 px-6">
-          <span className="inline-flex items-center gap-2.5 text-[16px] font-semibold">
-            <span className="h-4 w-4 rounded-[5px] border-2 border-ink bg-sun" aria-hidden="true" />
-            <span>keskindev</span>
-          </span>
+          <Link to="/" className="inline-flex items-center" aria-label="KeskinDev">
+            <img src="/assets/logo.svg" alt="KeskinDev" className="h-8 w-auto" />
+          </Link>
           <span className="mr-auto text-[14px] text-ink-muted">
             {settings?.footer?.copyright || '© 2026 KeskinDev'}
           </span>

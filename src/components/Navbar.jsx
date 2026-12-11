@@ -20,9 +20,8 @@ export default function Navbar({ youtubeUrl }) {
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-paper/92 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-6">
-        <Link to="/" className="inline-flex items-center gap-2.5 text-[18px] font-semibold tracking-tight text-ink">
-          <span className="h-5 w-5 rounded-[6px] border-2 border-ink bg-sun" aria-hidden="true" />
-          <span>keskindev</span>
+        <Link to="/" className="inline-flex items-center" aria-label="KeskinDev ana sayfa">
+          <img src="/assets/logo.svg" alt="KeskinDev" className="h-9 w-auto" />
         </Link>
 
         <nav className="mr-auto hidden items-center gap-1 md:flex" aria-label="Ana menü">
