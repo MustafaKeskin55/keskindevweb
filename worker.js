@@ -606,8 +606,8 @@ export default {
             social: {
               github: map.social_github || '',
               playStore: map.social_playstore || '',
-              twitter: map.social_twitter || '',
-              linkedin: map.social_linkedin || '',
+              twitter: (!map.social_twitter || map.social_twitter === 'https://twitter.com/keskindev') ? 'https://x.com/keskindevv' : map.social_twitter,
+              linkedin: (!map.social_linkedin || map.social_linkedin === 'https://linkedin.com/company/keskindev') ? 'https://www.linkedin.com/in/mustafakeskin5522967/' : map.social_linkedin,
               youtube: map.social_youtube || 'https://www.youtube.com/channel/UCTYThv6r5xXn78DlCOGKjIg',
               instagram: map.social_instagram || '',
               tiktok: map.social_tiktok || ''

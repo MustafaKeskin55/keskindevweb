@@ -286,8 +286,8 @@ export default function HomePage() {
             {games === null ? (
               <p className="text-[#71717a]">Yükleniyor</p>
             ) : (
-              <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
-                {games.slice(0, 2).map((g, i) => (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {games.slice(0, 3).map((g, i) => (
                   <GameCard key={g.id} game={g} featured={false} index={i} />
                 ))}
               </div>
