@@ -139,7 +139,7 @@ export default function HomePage() {
 
       <main>
         {/* High-contrast Dark Hero */}
-        <section className="border-b border-white/10 bg-[#0b1120] py-14 text-white sm:py-20 lg:py-24">
+        <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white sm:py-20 lg:py-24">
           <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
             <div className="animate-rise">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 font-mono text-[12px] text-slate-300">
@@ -326,11 +326,17 @@ export default function HomePage() {
                       </div>
                     )}
                     <div className="flex flex-1 flex-col gap-2 p-5">
-                      <span className="font-mono text-[11px] font-medium text-slate-500">{a.category}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-medium text-slate-500">{a.category}</span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-600">
+                          <span className={`h-1.5 w-1.5 rounded-full ${(a.status || 'Yayında') === 'Yayında' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                          {a.status || 'Yayında'}
+                        </span>
+                      </div>
                       <h3 className="text-[19px] font-semibold text-slate-900 group-hover:text-blue-600">
                         {a.name}
                       </h3>
-                      <p className="text-[14px] leading-relaxed text-slate-600">{a.shortDescription}</p>
+                      <p className="text-[14px] leading-relaxed text-slate-600">{a.highlight || a.shortDescription}</p>
                       <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-medium text-blue-600">
                         <span>İncele</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -373,8 +379,9 @@ export default function HomePage() {
                   className="sticker-hover group flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
-                      {site.category}
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      {site.status}
                     </span>
                     <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-blue-600" strokeWidth={1.75} />
                   </div>
@@ -382,7 +389,7 @@ export default function HomePage() {
                     {site.name}
                   </h3>
                   <p className="text-[14px] text-slate-600">{site.description}</p>
-                  <span className="mt-auto pt-2 font-mono text-[12px] text-slate-400">{site.domain}</span>
+                  <span className="mt-auto pt-2 font-mono text-[12px] text-slate-400">{site.displayDomain}</span>
                 </a>
               ))}
             </div>
@@ -600,6 +607,25 @@ export default function HomePage() {
                   />
                 </label>
               </div>
+              <div className="grid gap-1.5">
+                <span className="text-[13px] font-medium text-slate-700">Hızlı konu seç</span>
+                <div className="flex flex-wrap gap-2">
+                  {['Oyun / İçerik', 'Web / SaaS', 'Mobil Uygulama', 'İş Birliği'].map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, subject: topic }))}
+                      className={`h-8 cursor-pointer rounded-lg border px-3 text-[12px] font-medium transition-colors ${
+                        form.subject === topic
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400'
+                      }`}
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <label className="grid gap-1.5 text-[13px] font-medium text-slate-700">
                 <span>Konu</span>
                 <input
@@ -640,7 +666,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <Footer copyright={settings?.footer?.copyright} />
+      <Footer copyright={settings?.footer?.copyright} address={contact.address} />
     </div>
   );
 }

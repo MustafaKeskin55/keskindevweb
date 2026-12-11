@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Calendar, Clock, Eye, Search, User, X } from 'lucide-react';
+import { ArrowRight, Calendar, Check, Clock, Eye, Link2, Search, User, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { publicGet } from '../lib/api';
 
 function renderMarkdownBlocks(content) {
@@ -76,6 +77,8 @@ export default function BlogPage() {
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [activePost, setActivePost] = useState(null);
+  const [readProgress, setReadProgress] = useState(0);
+  const [copiedLink, setCopiedLink] = useState(false);
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -100,7 +103,19 @@ export default function BlogPage() {
 
   async function openPost(slug) {
     const data = await publicGet(`/api/public/blogs/${encodeURIComponent(slug)}`);
-    if (data) setActivePost(data);
+    if (data) {
+      setReadProgress(0);
+      setCopiedLink(false);
+      setActivePost(data);
+    }
+  }
+
+  function copyPostLink() {
+    if (!activePost) return;
+    const url = `${window.location.origin}/blog#${encodeURIComponent(activePost.slug)}`;
+    navigator.clipboard?.writeText(url);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 1800);
   }
 
   const categories = useMemo(() => {
@@ -126,41 +141,43 @@ export default function BlogPage() {
   const list = featured ? filtered.slice(1) : filtered;
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar youtubeUrl={settings?.social?.youtube} />
 
-      <main className="mx-auto max-w-[1200px] px-6 py-12 md:py-16">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+      <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white md:py-20">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6 px-4 sm:px-6">
           <div>
-            <p className="mb-3 font-mono text-[12px] text-ink-muted">Geliştirme notları</p>
-            <h1 className="text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] md:text-[48px]">
+            <p className="mb-3 font-mono text-[12px] text-blue-400">GELİŞTİRME NOTLARI</p>
+            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-white sm:text-[44px] md:text-[52px]">
               Blog
             </h1>
-            <p className="mt-3 max-w-[34rem] text-[17px] text-ink-2">
-              Oyun geliştirme, mobil mimari ve projelerde öğrendiğim pratik notlar.
+            <p className="mt-3 max-w-[34rem] text-[16px] text-slate-300 sm:text-[17px]">
+              Oyun geliştirme, mobil mimari ve projelerde öğrendiğimiz teknik notlar.
             </p>
           </div>
 
           <label className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" strokeWidth={1.75} />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Yazı ara"
-              className="h-10 w-full rounded-[10px] border border-ink/15 bg-card pl-9 pr-3 text-[14px] text-ink focus:border-ink focus:outline-none"
+              className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.06] pl-9 pr-3 text-[14px] text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
             />
           </label>
         </div>
+      </section>
 
+      <main className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 md:py-16">
         {/* Categories */}
-        <div className="mb-10 flex flex-wrap gap-2">
+        <div className="mb-10 flex gap-2 overflow-x-auto pb-1">
           <button
             type="button"
             onClick={() => setCategory('all')}
-            className={`h-9 cursor-pointer rounded-[10px] border px-3.5 text-[14px] transition-colors duration-150 ${
+            className={`h-9 shrink-0 cursor-pointer rounded-lg border px-3.5 text-[14px] font-medium transition-colors duration-150 ${
               category === 'all'
-                ? 'border-ink bg-ink text-paper'
-                : 'border-ink/10 bg-card text-ink hover:border-ink'
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
             }`}
           >
             Tümü ({blogs ? blogs.length : 0})
@@ -170,10 +187,10 @@ export default function BlogPage() {
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`h-9 cursor-pointer rounded-[10px] border px-3.5 text-[14px] transition-colors duration-150 ${
+              className={`h-9 shrink-0 cursor-pointer rounded-lg border px-3.5 text-[14px] font-medium transition-colors duration-150 ${
                 category === cat
-                  ? 'border-ink bg-ink text-paper'
-                  : 'border-ink/10 bg-card text-ink hover:border-ink'
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
               }`}
             >
               {cat}
@@ -254,19 +271,39 @@ export default function BlogPage() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setActivePost(null);
           }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/60 p-4 backdrop-blur-[2px] md:p-8"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const max = el.scrollHeight - el.clientHeight;
+            setReadProgress(max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 0);
+          }}
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-[2px] md:p-8"
         >
-          <div className="my-auto w-full max-w-3xl rounded-2xl border-2 border-ink bg-card shadow-xl">
-            <div className="flex items-center justify-between border-b border-ink/10 px-6 py-4">
-              <span className="font-mono text-[12px] text-ink-muted">{activePost.category}</span>
-              <button
-                type="button"
-                onClick={() => setActivePost(null)}
-                aria-label="Kapat"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-2 hover:bg-paper-alt hover:text-ink"
-              >
-                <X className="h-4 w-4" strokeWidth={1.75} />
-              </button>
+          <div className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="h-1 w-full bg-slate-100">
+              <div className="h-full bg-blue-600 transition-[width] duration-150" style={{ width: `${readProgress}%` }} />
+            </div>
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-mono text-[12px] font-medium text-blue-700">
+                {activePost.category}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={copyPostLink}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-[12px] font-medium text-slate-600 hover:border-slate-400 hover:text-slate-900"
+                >
+                  {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" strokeWidth={2} /> : <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                  <span>{copiedLink ? 'Kopyalandı' : 'Paylaş'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePost(null)}
+                  aria-label="Kapat"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
             <div className="px-6 py-6 md:px-10 md:py-8">
               <h1 id="reader-title" className="text-[28px] font-semibold leading-tight md:text-[34px]">
@@ -296,12 +333,12 @@ export default function BlogPage() {
                   ))}
                 </div>
               )}
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-paper-alt p-5">
-                <p className="text-[15px] text-ink-2">Proje veya oyun fikrin için doğrudan yazabilirsin.</p>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-5">
+                <p className="text-[15px] text-slate-600">Proje veya oyun fikriniz için doğrudan yazabilirsiniz.</p>
                 <Link
                   to="/#iletisim"
                   onClick={() => setActivePost(null)}
-                  className="sticker inline-flex h-10 items-center rounded-[10px] border-2 border-ink bg-sun px-4 text-[14px] font-medium text-ink"
+                  className="inline-flex h-10 items-center rounded-xl bg-blue-600 px-4 text-[14px] font-medium text-white hover:bg-blue-700"
                 >
                   İletişime geç
                 </Link>
@@ -310,6 +347,8 @@ export default function BlogPage() {
           </div>
         </div>
       )}
+
+      <Footer copyright={settings?.footer?.copyright} address={settings?.contact?.address} />
     </div>
   );
 }

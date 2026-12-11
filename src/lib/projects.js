@@ -5,6 +5,7 @@ export const MOBILE_APPS = [
     name: 'TİCKO',
     category: 'Mobil Uygulama',
     status: 'Yayında',
+    highlight: 'Canlı Co-Focus odaları, akıllı alarmlar ve bulut notlar',
     shortDescription: 'Odaklanma zamanlayıcısı, Co-Focus odaları, alarmlar, notlar ve başarımlar sunan üretkenlik uygulaması.',
     fullDescription:
       'TİCKO; bireysel ve grup odaklanma seansları (Co-Focus), akıllı alarmlar, bulut senkronize notlar ve oyunlaştırılmış başarım sistemiyle günlük üretkenliği artırmak için tasarlanmış çok platformlu mobil uygulamadır.',
@@ -26,6 +27,7 @@ export const MOBILE_APPS = [
     name: 'Mümin Pusulası',
     category: 'Mobil Uygulama',
     status: 'Yayında',
+    highlight: 'Diyanet uyumlu vakitler, canlı kıble pusulası ve 8 widget',
     shortDescription: 'Ezan vakitleri, kıble pusulası ve masaüstü widget destekli mobil yaşam uygulaması.',
     fullDescription:
       'Mümin Pusulası; hassas Diyanet uyumlu ezan vakitleri, sensör kalibrasyonlu manyetik kıble pusulası, Kur-an dinleme ve çoklu ana ekran widget desteğiyle geliştirilmiş kapsamlı bir mobil uygulamadır.',
@@ -48,6 +50,7 @@ export const MOBILE_APPS = [
     name: 'Proje Odak',
     category: 'Mobil Uygulama',
     status: 'Geliştiriliyor',
+    highlight: 'Hedef, kilometre taşı ve günlük odak akışı tek ekranda',
     shortDescription: 'Proje, hedef ve görev süreçlerini tek merkezden planlamak ve takip etmek için geliştirilen mobil uygulama.',
     fullDescription:
       'Proje Odak; bireysel üreticilerin ve ekiplerin projelerini, kilometre taşlarını ve günlük görevlerini dağınıklıktan kurtarıp tek bir akışta yönetmesini sağlayan mobil odak ve proje takip uygulamasıdır.',
@@ -66,6 +69,7 @@ export const MOBILE_APPS = [
     name: 'Stokbi',
     category: 'Mobil & Web',
     status: 'Yayında',
+    highlight: 'Anlık stok giriş-çıkış, kritik seviye ve hızlı envanter',
     shortDescription: 'İşletmeler için hızlı stok, envanter ve ürün takip uygulaması.',
     fullDescription:
       'Stokbi; küçük ve orta ölçekli işletmelerin ürün giriş-çıkış, kritik stok seviyesi ve envanter hareketlerini hem mobilde hem webde anlık takip edebilmesi için geliştirilmiş stok otomasyon uygulamasıdır.',
@@ -87,6 +91,9 @@ export const WEB_SITES = [
     id: 'site-mumin-pusulasi',
     name: 'Mümin Pusulası Web',
     domain: 'muminpusulasi.keskindev.com',
+    displayDomain: 'muminpusulasi.keskindev.com',
+    status: 'Canlı Sistem',
+    module: 'Vakit & Kıble Portalı',
     category: 'Web Uygulaması',
     description: 'Ezan vakitleri, namaz takvimi ve Mümin Pusulası resmi web portalı.',
     url: 'https://muminpusulasi.keskindev.com/'
@@ -95,6 +102,9 @@ export const WEB_SITES = [
     id: 'site-yonetimi',
     name: 'Site Yönetimi',
     domain: 'siteyonetim.keskindev.com',
+    displayDomain: 'siteyonetim.keskindev.com',
+    status: 'Canlı Sistem',
+    module: 'Aidat, Kasa & Duyuru',
     category: 'SaaS & Otomasyon',
     description: 'Apartman ve site aidat tahsilatı, kasa takibi ve dijital yönetim platformu.',
     url: 'https://siteyonetim.keskindev.com/'
@@ -103,6 +113,9 @@ export const WEB_SITES = [
     id: 'site-organik-tarim',
     name: 'Organik Tarım',
     domain: 'projectorganiktarim.keskindev.com',
+    displayDomain: 'projectorganiktarim.keskindev.com',
+    status: 'Canlı Sistem',
+    module: 'Ürün & Süreç Vitrini',
     category: 'Web Platformu',
     description: 'Tarım ve organik üretim süreçleri için modern kurumsal web platformu.',
     url: 'https://projectorganiktarim.keskindev.com/'
@@ -111,6 +124,9 @@ export const WEB_SITES = [
     id: 'site-ticko',
     name: 'TİCKO Web',
     domain: 'ticko.keskindev.com',
+    displayDomain: 'ticko.keskindev.com',
+    status: 'Canlı Sistem',
+    module: 'Co-Focus & Notlar',
     category: 'Üretkenlik',
     description: 'TİCKO odaklanma ve görev yönetimi platformunun web arayüzü.',
     url: 'https://ticko.keskindev.com/'
@@ -119,6 +135,9 @@ export const WEB_SITES = [
     id: 'site-stokbi',
     name: 'Stokbi Web',
     domain: 'stokbi-web.mustafakeskin2655.workers.dev',
+    displayDomain: 'stokbi · bulut web paneli',
+    status: 'Canlı Sistem',
+    module: 'Stok & Envanter Paneli',
     category: 'Stok & Envanter',
     description: 'Tarayıcıdan anlık stok ve envanter yönetimi için Stokbi web paneli.',
     url: 'https://stokbi-web.mustafakeskin2655.workers.dev/'
@@ -133,6 +152,7 @@ export const WEB_PROJECTS = [
     name: 'Site Yönetimi',
     category: 'SaaS & Otomasyon',
     status: 'Yayında',
+    highlight: 'Şeffaf aidat takibi, gelir-gider bilançosu ve sakin portalı',
     shortDescription: 'Apartman ve site aidat tahsilatı, kasa takibi, duyuru ve dijital yönetim otomasyonu.',
     fullDescription:
       'Site Yönetimi; apartman, rezidans ve site yöneticilerinin aidat, gelir-gider, kasa raporu ve sakin duyurularını şeffaf ve hızlı şekilde yönetmesini sağlayan bulut tabanlı otomasyon yazılımıdır.',

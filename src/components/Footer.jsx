@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-export default function Footer({ copyright }) {
+export default function Footer({ copyright, address }) {
   return (
     <footer className="border-t border-slate-200 bg-white py-12">
       <div className="mx-auto max-w-[1200px] px-6">
@@ -47,7 +47,7 @@ export default function Footer({ copyright }) {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-[13px] text-slate-500">
           <span>{copyright || '© 2026 KeskinDev · Seyir Games'}</span>
-          <span>Kayseri, Türkiye</span>
+          <span>{address || 'Türkiye'}</span>
         </div>
       </div>
     </footer>

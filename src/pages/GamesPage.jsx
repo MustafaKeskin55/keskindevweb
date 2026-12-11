@@ -32,7 +32,7 @@ export default function GamesPage() {
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar youtubeUrl={settings?.social?.youtube} />
 
-      <section className="border-b border-white/10 bg-[#0b1120] py-14 text-white md:py-20">
+      <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white md:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[12px] text-slate-300">
             <Gamepad2 className="h-3.5 w-3.5 text-blue-400" strokeWidth={1.75} />
@@ -189,7 +189,7 @@ export default function GamesPage() {
         </section>
       </main>
 
-      <Footer copyright={settings?.footer?.copyright} />
+      <Footer copyright={settings?.footer?.copyright} address={settings?.contact?.address} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, ExternalLink, Gamepad2, Globe, Play, Smartphone, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { publicGet, safeUrl, ytId } from '../lib/api';
 import { WEB_PROJECTS } from '../lib/projects';
 
@@ -21,15 +22,19 @@ export default function DetailPage({ kind }) {
         if (kind === 'app') {
           const fallback = WEB_PROJECTS.find((p) => p.slug === (data.slug || slug));
           if (fallback) {
+            const isLegacyTicko = (data.slug || slug) === 'ticko' && /biletleme|ticket/i.test(`${data.shortDescription || ''} ${data.fullDescription || ''}`);
             setItem({
               ...fallback,
               ...data,
+              name: isLegacyTicko ? fallback.name : (data.name || fallback.name),
+              shortDescription: isLegacyTicko ? fallback.shortDescription : (data.shortDescription || fallback.shortDescription),
+              fullDescription: isLegacyTicko ? fallback.fullDescription : (data.fullDescription || fallback.fullDescription),
               links: {
                 playStore: data.links?.playStore || fallback.links?.playStore || '',
                 appStore: data.links?.appStore || fallback.links?.appStore || '',
                 webDemo: data.links?.webDemo || fallback.links?.webDemo || ''
               },
-              features: (data.features && data.features.length) ? data.features : fallback.features
+              features: (isLegacyTicko || !data.features?.length) ? fallback.features : data.features
             });
             return;
           }
@@ -165,19 +170,44 @@ export default function DetailPage({ kind }) {
             </div>
           </div>
 
-          <div
-            className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm"
-            style={{ backgroundColor: coverUrl ? '#0f172a' : coverColor }}
-          >
-            <div className="aspect-[16/10] w-full">
-              {coverUrl ? (
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0f172a] shadow-sm">
+            {coverUrl ? (
+              <div className="aspect-[16/10] w-full">
                 <img src={coverUrl} alt={title} className="h-full w-full object-cover" />
-              ) : (
-                <span className="grid h-full w-full place-items-center text-[104px] font-semibold tracking-[-0.04em] text-ink/85">
-                  {(title || '?').charAt(0)}
-                </span>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="flex aspect-[16/10] flex-col justify-between p-6 text-white">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    {status}
+                  </span>
+                </div>
+                <div className="my-auto py-3">
+                  <div className="font-mono text-[11px] text-blue-400">{metaParts.join(' · ')}</div>
+                  <div className="mt-1 text-[24px] font-semibold tracking-tight text-white">{title}</div>
+                  {features.length > 0 && (
+                    <ul className="mt-3 space-y-1.5 text-[13px] text-slate-300">
+                      {features.slice(0, 3).map((f, idx) => (
+                        <li key={idx} className="flex items-center gap-2">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
+                          <span className="truncate">{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[11px] text-slate-400">
+                  <span>keskindev.com</span>
+                  <span>{isGame ? 'Seyir Games' : 'KeskinDev'}</span>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -282,6 +312,8 @@ export default function DetailPage({ kind }) {
           <img src={lightbox} alt={title} className="max-h-[88vh] max-w-[92vw] rounded-xl object-contain" />
         </div>
       )}
+
+      <Footer copyright={settings?.footer?.copyright} address={settings?.contact?.address} />
     </div>
   );
 }

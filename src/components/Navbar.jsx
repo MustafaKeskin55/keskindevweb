@@ -4,7 +4,6 @@ import { Menu, Play, X } from 'lucide-react';
 import { DEFAULT_YOUTUBE, safeUrl } from '../lib/api';
 
 const NAV_ITEMS = [
-  { label: 'Ana Sayfa', to: '/' },
   { label: 'Oyunlar', to: '/oyunlar' },
   { label: 'Uygulamalar', to: '/uygulamalar' },
   { label: 'Web Siteleri', to: '/web-siteleri' },
@@ -30,9 +29,9 @@ export default function Navbar({ youtubeUrl }) {
               <Link
                 key={item.label}
                 to={item.to}
-                className={`rounded-lg px-3 py-2 text-[14px] font-medium transition-colors duration-150 ${
+                className={`relative rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors duration-150 ${
                   pathname === item.to
-                    ? 'bg-slate-100 text-slate-900'
+                    ? 'bg-blue-50 text-blue-700'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >

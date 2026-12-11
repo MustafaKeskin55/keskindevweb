@@ -17,7 +17,7 @@ export default function WebsitesPage() {
     <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar youtubeUrl={settings?.social?.youtube} />
 
-      <section className="border-b border-white/10 bg-[#0b1120] py-14 text-white md:py-20">
+      <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white md:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[12px] text-slate-300">
             <Globe className="h-3.5 w-3.5 text-blue-400" strokeWidth={1.75} />
@@ -43,17 +43,28 @@ export default function WebsitesPage() {
               className="sticker-hover group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
             >
               {/* Clean browser bar */}
-              <div className="flex items-center gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                <span className="ml-2 truncate font-mono text-[11px] text-slate-500">{site.domain}</span>
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-300" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-300" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-300" />
+                  <span className="ml-1.5 truncate font-mono text-[11px] text-slate-500">{site.displayDomain}</span>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {site.status}
+                </span>
               </div>
 
               <div className="flex flex-1 flex-col gap-3 p-6">
-                <span className="self-start rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-                  {site.category}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-700">
+                    {site.category}
+                  </span>
+                  <span className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] text-slate-600">
+                    {site.module}
+                  </span>
+                </div>
                 <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 group-hover:text-blue-600">
                   {site.name}
                 </h2>
@@ -68,7 +79,7 @@ export default function WebsitesPage() {
         </div>
       </main>
 
-      <Footer copyright={settings?.footer?.copyright} />
+      <Footer copyright={settings?.footer?.copyright} address={settings?.contact?.address} />
     </div>
   );
 }
