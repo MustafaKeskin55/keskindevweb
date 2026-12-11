@@ -6,7 +6,7 @@ import { DEFAULT_YOUTUBE, safeUrl } from '../lib/api';
 const NAV_ITEMS = [
   { label: 'Oyunlar', to: '/oyunlar' },
   { label: 'Uygulamalar', to: '/uygulamalar' },
-  { label: 'Web Siteleri', to: '/web-siteleri' },
+  { label: 'Web Siteleri', href: '/#web-siteleri' },
   { label: 'Blog', to: '/blog' },
   { label: 'İletişim', href: '/#iletisim' }
 ];

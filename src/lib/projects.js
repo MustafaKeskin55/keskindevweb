@@ -95,6 +95,7 @@ export const WEB_SITES = [
     status: 'Canlı Sistem',
     module: 'Vakit & Kıble Portalı',
     category: 'Web Uygulaması',
+    noIframe: true,
     description: 'Ezan vakitleri, namaz takvimi ve Mümin Pusulası resmi web portalı.',
     url: 'https://muminpusulasi.keskindev.com/'
   },

@@ -17,6 +17,7 @@ import Footer from '../components/Footer';
 import Reveal from '../components/Reveal';
 import GameCard from '../components/GameCard';
 import NumberTicker from '../components/NumberTicker';
+import WebsitesGrid from '../components/WebsitesGrid';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
 import { MOBILE_APPS, WEB_SITES } from '../lib/projects';
 
@@ -358,11 +359,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 03 · Web Sitelerimiz (Interactive Live Site Switcher) */}
-        <section className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
+        {/* 03 · Web Sitelerimiz (Live 3-Column Preview Grid) */}
+        <section id="web-siteleri" className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
-              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
                 <div>
                   <span className="font-mono text-[12px] text-[#71717a]">03 · Canlı sistemler</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
@@ -373,83 +374,13 @@ export default function HomePage() {
                   to="/web-siteleri"
                   className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111214] hover:text-[#e85d2a]"
                 >
-                  <span>Tüm canlı önizlemeler</span>
+                  <span>Ayrı sayfada aç</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
               </div>
             </Reveal>
 
-            <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-              {/* Left: Interactive Selector List */}
-              <div className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
-                {WEB_SITES.map((site, idx) => {
-                  const isActive = idx === activeSiteIdx;
-                  return (
-                    <button
-                      key={site.id}
-                      type="button"
-                      onClick={() => setActiveSiteIdx(idx)}
-                      onMouseEnter={() => setActiveSiteIdx(idx)}
-                      className={`group flex w-full cursor-pointer items-center justify-between gap-4 px-3 py-4 text-left transition-colors ${
-                        isActive ? 'bg-white' : 'hover:bg-black/[0.02]'
-                      }`}
-                    >
-                      <div className="flex min-w-0 items-start gap-3.5">
-                        <span className={`mt-1 font-mono text-[12px] tabular-nums ${isActive ? 'text-[#e85d2a]' : 'text-[#71717a]'}`}>
-                          0{idx + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <div className={`text-[17px] font-medium ${isActive ? 'text-[#111214]' : 'text-[#52525b] group-hover:text-[#111214]'}`}>
-                            {site.name}
-                          </div>
-                          <div className="mt-0.5 truncate font-mono text-[12px] text-[#71717a]">
-                            {site.module} · {site.displayDomain}
-                          </div>
-                        </div>
-                      </div>
-                      <span
-                        className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
-                          isActive ? 'bg-[#e85d2a]' : 'bg-black/15'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right: Live Browser Viewport */}
-              <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
-                <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-[#f6f5f2] px-4 py-2.5">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
-                    <span className="ml-2 truncate font-mono text-[11px] text-[#52525b]">
-                      {activeSite.displayDomain}
-                    </span>
-                  </div>
-                  <a
-                    href={activeSite.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#e85d2a] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#cf4d1f]"
-                  >
-                    <span>Siteyi aç</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </a>
-                </div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0e0f12]">
-                  <iframe
-                    key={activeSite.id}
-                    src={activeSite.url}
-                    title={`${activeSite.name} canlı önizleme`}
-                    loading="lazy"
-                    sandbox="allow-scripts allow-same-origin"
-                    className="pointer-events-none absolute left-0 top-0 h-[800px] w-[1280px] origin-top-left scale-[0.46] border-0 bg-white sm:scale-[0.48]"
-                  />
-                </div>
-              </div>
-            </div>
+            <WebsitesGrid />
           </div>
         </section>
 
