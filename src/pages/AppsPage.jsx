@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { publicGet, safeUrl } from '../lib/api';
 import { MOBILE_APPS } from '../lib/projects';
+import { mergeSections } from '../lib/sections';
 
 export default function AppsPage() {
   const [settings, setSettings] = useState(null);
@@ -42,6 +43,8 @@ export default function AppsPage() {
     return Array.from(byKey.values());
   }, [apps]);
 
+  const sec = useMemo(() => mergeSections(settings?.sections), [settings]);
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
       <Navbar youtubeUrl={settings?.social?.youtube} />
@@ -53,10 +56,10 @@ export default function AppsPage() {
             <span>KeskinDev Mobil</span>
           </p>
           <h1 className="mt-4 text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px] md:text-[56px]">
-            Mobil Uygulamalar
+            {sec.apps.pageTitle}
           </h1>
           <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">
-            Günlük yaşam, odaklanma, proje yönetimi ve stok takibi için geliştirdiğimiz yüksek performanslı mobil uygulamalar.
+            {sec.apps.pageDesc}
           </p>
         </div>
       </section>

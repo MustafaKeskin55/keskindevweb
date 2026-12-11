@@ -5,7 +5,9 @@ import {
   Download,
   FileText,
   Gamepad2,
+  Globe,
   KeyRound,
+  Layers,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -20,12 +22,17 @@ import { adminFetch, getAdminToken, setAdminToken } from '../lib/api';
 import { GhostBtn, PrimaryBtn, inputCls } from '../components/admin/AdminShared';
 import { GamesTab, VideosTab } from '../components/admin/GamesVideosTabs';
 import { AppsTab, BlogsTab } from '../components/admin/AppsBlogsTabs';
+import { WebsitesTab } from '../components/admin/WebsitesTab';
+import { SectionsTab } from '../components/admin/SectionsTab';
 import { AdKeysTab, MessagesTab, SettingsTab } from '../components/admin/MessagesVaultSettingsTabs';
 
 const NAV_GROUPS = [
   {
     label: 'Genel',
-    items: [{ id: 'overview', label: 'Genel bakış', Icon: LayoutDashboard }]
+    items: [
+      { id: 'overview', label: 'Genel bakış', Icon: LayoutDashboard },
+      { id: 'sections', label: 'Sayfalar & bölümler', Icon: Layers }
+    ]
   },
   {
     label: 'İçerik',
@@ -33,6 +40,7 @@ const NAV_GROUPS = [
       { id: 'games', label: 'Oyunlar', Icon: Gamepad2 },
       { id: 'videos', label: 'Videolar', Icon: Video },
       { id: 'apps', label: 'Uygulamalar', Icon: Smartphone },
+      { id: 'websites', label: 'Web Siteleri', Icon: Globe },
       { id: 'blogs', label: 'Blog yazıları', Icon: FileText }
     ]
   },
@@ -60,6 +68,7 @@ export default function AdminPage() {
   const [games, setGames] = useState([]);
   const [videos, setVideos] = useState([]);
   const [apps, setApps] = useState([]);
+  const [websites, setWebsites] = useState([]);
   const [blogs, setBlogs] = useState([]);
   const [messages, setMessages] = useState([]);
   const [adKeys, setAdKeys] = useState([]);
@@ -72,11 +81,12 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [st, g, v, a, b, m, k, s] = await Promise.all([
+      const [st, g, v, a, w, b, m, k, s] = await Promise.all([
         adminFetch('/api/admin/stats'),
         adminFetch('/api/admin/games'),
         adminFetch('/api/admin/videos'),
         adminFetch('/api/admin/apps'),
+        adminFetch('/api/admin/websites'),
         adminFetch('/api/admin/blogs'),
         adminFetch('/api/admin/messages'),
         adminFetch('/api/admin/ad-keys'),
@@ -86,6 +96,7 @@ export default function AdminPage() {
       setGames(g.data || []);
       setVideos(v.data || []);
       setApps(a.data || []);
+      setWebsites(w.data || []);
       setBlogs(b.data || []);
       setMessages(m.data || []);
       setAdKeys(k.data || []);
@@ -208,6 +219,7 @@ export default function AdminPage() {
     { label: 'Oyunlar', value: stats.totalGames ?? games.length, tab: 'games' },
     { label: 'Videolar', value: stats.totalVideos ?? videos.length, tab: 'videos' },
     { label: 'Uygulamalar', value: stats.totalApps ?? apps.length, tab: 'apps' },
+    { label: 'Web siteleri', value: stats.totalWebsites ?? websites.length, tab: 'websites' },
     { label: 'Blog yazıları', value: stats.totalBlogs ?? blogs.length, tab: 'blogs' },
     { label: 'Aktif reklam birimi', value: stats.activeAdKeys ?? 0, tab: 'adkeys' },
     { label: 'Okunmamış mesaj', value: stats.unreadMessages ?? 0, tab: 'messages' }
@@ -370,9 +382,11 @@ export default function AdminPage() {
             </div>
           )}
 
+          {tab === 'sections' && <SectionsTab settings={settings} onReload={loadAll} onToast={showToast} />}
           {tab === 'games' && <GamesTab games={games} onReload={loadAll} onToast={showToast} />}
           {tab === 'videos' && <VideosTab videos={videos} onReload={loadAll} onToast={showToast} />}
           {tab === 'apps' && <AppsTab apps={apps} onReload={loadAll} onToast={showToast} />}
+          {tab === 'websites' && <WebsitesTab websites={websites} onReload={loadAll} onToast={showToast} />}
           {tab === 'blogs' && <BlogsTab blogs={blogs} onReload={loadAll} onToast={showToast} />}
           {tab === 'messages' && <MessagesTab messages={messages} onReload={loadAll} onToast={showToast} />}
           {tab === 'adkeys' && <AdKeysTab adKeys={adKeys} apps={apps} onReload={loadAll} onToast={showToast} />}

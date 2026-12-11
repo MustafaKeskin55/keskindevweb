@@ -93,7 +93,12 @@ async function ensureSchema(env) {
       published_at DATE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS uploads (
       id TEXT PRIMARY KEY, mime_type TEXT NOT NULL, data TEXT NOT NULL,
-      size INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`)
+      size INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS websites (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, display_domain TEXT, url TEXT NOT NULL,
+      category TEXT DEFAULT 'Web Platformu', module TEXT, status TEXT DEFAULT 'Canlı Sistem',
+      description TEXT, no_iframe INTEGER DEFAULT 0, sort_order INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`)
   ]);
   const migrations = [
     "ALTER TABLE games ADD COLUMN features TEXT DEFAULT '[]'",
@@ -120,6 +125,31 @@ async function ensureSchema(env) {
       )
     ]);
   }
+  const webCountRow = await env.DB.prepare('SELECT COUNT(*) as c FROM websites').first().catch(() => ({ c: 1 }));
+  if ((webCountRow?.c || 0) === 0) {
+    await env.DB.batch([
+      env.DB.prepare(`INSERT OR IGNORE INTO websites (id, name, display_domain, url, category, module, status, description, no_iframe, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+        'site-mumin-pusulasi', 'Mümin Pusulası Web', 'muminpusulasi.keskindev.com', 'https://muminpusulasi.keskindev.com/',
+        'Web Uygulaması', 'Vakit & Kıble Portalı', 'Canlı Sistem', 'Ezan vakitleri, namaz takvimi ve Mümin Pusulası resmi web portalı.', 1, 1, 1
+      ),
+      env.DB.prepare(`INSERT OR IGNORE INTO websites (id, name, display_domain, url, category, module, status, description, no_iframe, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+        'site-yonetimi', 'Site Yönetimi', 'siteyonetim.keskindev.com', 'https://siteyonetim.keskindev.com/',
+        'SaaS & Otomasyon', 'Aidat, Kasa & Duyuru', 'Canlı Sistem', 'Apartman ve site aidat tahsilatı, kasa takibi ve dijital yönetim platformu.', 0, 2, 1
+      ),
+      env.DB.prepare(`INSERT OR IGNORE INTO websites (id, name, display_domain, url, category, module, status, description, no_iframe, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+        'site-organik-tarim', 'Organik Tarım', 'projectorganiktarim.keskindev.com', 'https://projectorganiktarim.keskindev.com/',
+        'Web Platformu', 'Ürün & Süreç Vitrini', 'Canlı Sistem', 'Tarım ve organik üretim süreçleri için modern kurumsal web platformu.', 0, 3, 1
+      ),
+      env.DB.prepare(`INSERT OR IGNORE INTO websites (id, name, display_domain, url, category, module, status, description, no_iframe, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+        'site-ticko', 'TİCKO Web', 'ticko.keskindev.com', 'https://ticko.keskindev.com/',
+        'Üretkenlik', 'Co-Focus & Notlar', 'Canlı Sistem', 'TİCKO odaklanma ve görev yönetimi platformunun web arayüzü.', 0, 4, 1
+      ),
+      env.DB.prepare(`INSERT OR IGNORE INTO websites (id, name, display_domain, url, category, module, status, description, no_iframe, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+        'site-stokbi', 'Stokbi Web', 'stokbi · bulut web paneli', 'https://stokbi-web.mustafakeskin2655.workers.dev/',
+        'Stok & Envanter', 'Stok & Envanter Paneli', 'Canlı Sistem', 'Tarayıcıdan anlık stok ve envanter yönetimi için Stokbi web paneli.', 0, 5, 1
+      )
+    ]);
+  }
   schemaReady = true;
 }
 
@@ -135,10 +165,16 @@ const CONTENT_TYPES = {
     fields: ['title', 'platform', 'url', 'thumbnail_url', 'description', 'is_featured', 'sort_order', 'is_active', 'published_at'],
     required: ['title', 'url'],
     order: 'is_featured DESC, sort_order ASC, published_at DESC, created_at DESC'
+  },
+  websites: {
+    table: 'websites', prefix: 'site',
+    fields: ['name', 'display_domain', 'url', 'category', 'module', 'status', 'description', 'no_iframe', 'sort_order', 'is_active'],
+    required: ['name', 'url'],
+    order: 'sort_order ASC, created_at ASC'
   }
 };
 
-const BOOL_FIELDS = new Set(['is_featured', 'is_active']);
+const BOOL_FIELDS = new Set(['is_featured', 'is_active', 'no_iframe']);
 const JSON_ARRAY_FIELDS = new Set(['features', 'gallery']);
 
 function slugify(s) {
@@ -215,7 +251,7 @@ async function fetchYoutubeRssVideos(channelId) {
 }
 
 async function handleContentRoutes(pathname, method, request, env, isAdmin) {
-  const m = pathname.match(/^\/api\/(public|admin)\/(games|videos)(?:\/([^\/]+))?$/);
+  const m = pathname.match(/^\/api\/(public|admin)\/(games|videos|websites)(?:\/([^\/]+))?$/);
   if (!m) return null;
   const [, scope, key, id] = m;
   if ((scope === 'admin') !== isAdmin) return null;
@@ -571,8 +607,12 @@ export default {
         (results || []).forEach(r => { map[r.key] = r.value; });
 
         let parsedServices = [];
+        let parsedSections = {};
         try {
           parsedServices = map.services_json ? JSON.parse(map.services_json) : [];
+        } catch (_) {}
+        try {
+          parsedSections = map.site_sections_json ? JSON.parse(map.site_sections_json) : {};
         } catch (_) {}
 
         return jsonResponse({
@@ -593,6 +633,7 @@ export default {
               btnSecondaryLink: map.hero_btn_secondary_link || '/blog'
             },
             services: parsedServices,
+            sections: parsedSections,
             branding: {
               logoUrl: map.branding_logo_url || '/assets/logo.svg',
               faviconUrl: map.branding_favicon_url || '/assets/favicon.svg',
@@ -642,8 +683,8 @@ export default {
       }
     }
 
-    // Public Games & Videos
-    if (pathname.startsWith('/api/public/games') || pathname.startsWith('/api/public/videos')) {
+    // Public Games, Videos & Websites
+    if (pathname.startsWith('/api/public/games') || pathname.startsWith('/api/public/videos') || pathname.startsWith('/api/public/websites')) {
       try {
         const res = await handleContentRoutes(pathname, method, request, env, false);
         if (res) return res;
@@ -739,8 +780,8 @@ export default {
         return jsonResponse({ error: 'Yetkisiz erişim. Lütfen giriş yapın.' }, 401);
       }
 
-      // Admin Games & Videos
-      if (pathname.startsWith('/api/admin/games') || pathname.startsWith('/api/admin/videos')) {
+      // Admin Games, Videos & Websites
+      if (pathname.startsWith('/api/admin/games') || pathname.startsWith('/api/admin/videos') || pathname.startsWith('/api/admin/websites')) {
         try {
           const res = await handleContentRoutes(pathname, method, request, env, true);
           if (res) return res;
@@ -755,6 +796,7 @@ export default {
           await ensureSchema(env);
           const totalGames = (await env.DB.prepare('SELECT COUNT(*) as count FROM games').first())?.count || 0;
           const totalVideos = (await env.DB.prepare('SELECT COUNT(*) as count FROM videos').first())?.count || 0;
+          const totalWebsites = (await env.DB.prepare('SELECT COUNT(*) as count FROM websites').first())?.count || 0;
           const totalApps = (await env.DB.prepare('SELECT COUNT(*) as count FROM apps').first())?.count || 0;
           const totalBlogs = (await env.DB.prepare('SELECT COUNT(*) as count FROM blogs').first())?.count || 0;
           const totalAdKeys = (await env.DB.prepare('SELECT COUNT(*) as count FROM ad_keys').first())?.count || 0;
@@ -763,7 +805,7 @@ export default {
 
           return jsonResponse({
             success: true,
-            data: { totalApps, totalBlogs, totalAdKeys, activeAdKeys, unreadMessages, totalGames, totalVideos }
+            data: { totalApps, totalBlogs, totalAdKeys, activeAdKeys, unreadMessages, totalGames, totalVideos, totalWebsites }
           });
         } catch (err) {
           return jsonResponse({ success: false, error: err.message }, 500);
@@ -1164,7 +1206,7 @@ export default {
 
           for (const [key, value] of Object.entries(payload)) {
             if (typeof value === 'object' && value !== null) {
-              if (key === 'services_json' || key === 'tech_stack_json') {
+              if (key === 'services_json' || key === 'tech_stack_json' || key === 'site_sections_json') {
                 statements.push(env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").bind(key, typeof value === 'string' ? value : JSON.stringify(value)));
               } else {
                 for (const [subKey, subVal] of Object.entries(value)) {

@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import WebsitesGrid from '../components/WebsitesGrid';
 import { publicGet } from '../lib/api';
+import { mergeSections } from '../lib/sections';
 
 export default function WebsitesPage() {
   const [settings, setSettings] = useState(null);
@@ -12,6 +13,8 @@ export default function WebsitesPage() {
     window.scrollTo(0, 0);
     publicGet('/api/public/settings').then((d) => d && setSettings(d));
   }, []);
+
+  const sec = mergeSections(settings?.sections);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
@@ -24,10 +27,10 @@ export default function WebsitesPage() {
             <span>Canlı platformlar</span>
           </p>
           <h1 className="mt-4 text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px] md:text-[56px]">
-            Web Sitelerimiz
+            {sec.websites.pageTitle}
           </h1>
           <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">
-            Cloudflare kenar ağı ve modern web teknolojileriyle geliştirdiğimiz, aktif olarak yayında olan web platformlarının canlı vitrini.
+            {sec.websites.pageDesc}
           </p>
         </div>
       </section>

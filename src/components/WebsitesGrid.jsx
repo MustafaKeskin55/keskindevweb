@@ -1,9 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { Compass, ExternalLink, Eye, X } from 'lucide-react';
+import { publicGet } from '../lib/api';
 import { WEB_SITES } from '../lib/projects';
 
 export default function WebsitesGrid() {
+  const [sites, setSites] = useState(WEB_SITES);
   const [previewSite, setPreviewSite] = useState(null);
+
+  useEffect(() => {
+    publicGet('/api/public/websites').then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        setSites(
+          data.map((s) => ({
+            ...s,
+            displayDomain: s.display_domain || s.url.replace(/^https?:\/\//i, '').replace(/\/.*$/, ''),
+            noIframe: Boolean(s.no_iframe)
+          }))
+        );
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (!previewSite) return;
@@ -17,7 +33,7 @@ export default function WebsitesGrid() {
   return (
     <>
       <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-        {WEB_SITES.map((site) => (
+        {sites.map((site) => (
           <article
             key={site.id}
             className="card-lift group flex flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-white hover:border-black/20"

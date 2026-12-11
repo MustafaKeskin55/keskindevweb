@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import GameCard from '../components/GameCard';
 import { publicGet } from '../lib/api';
+import { mergeSections } from '../lib/sections';
 
 export default function GamesPage() {
   const [settings, setSettings] = useState(null);
@@ -27,6 +28,8 @@ export default function GamesPage() {
     return filter === 'Tümü' ? games : games.filter((g) => g.genre === filter);
   }, [games, filter]);
 
+  const sec = useMemo(() => mergeSections(settings?.sections), [settings]);
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
       <Navbar youtubeUrl={settings?.social?.youtube} />
@@ -38,10 +41,10 @@ export default function GamesPage() {
             <span>Seyir Games</span>
           </p>
           <h1 className="mt-4 text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px] md:text-[56px]">
-            Web ve Mobil Oyunlar
+            {sec.games.pageTitle}
           </h1>
           <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">
-            Seyir Games çatısında geliştirdiğimiz tarayıcıda anında oynanan web oyunları ve çocuklar için eğitici mobil oyun dünyası.
+            {sec.games.pageDesc}
           </p>
 
           {filters.length > 1 && (

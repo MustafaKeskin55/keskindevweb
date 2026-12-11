@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, Clock, Eye, Search } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { publicGet } from '../lib/api';
+import { mergeSections } from '../lib/sections';
 
 export default function BlogPage() {
   const [blogs, setBlogs] = useState(null);
@@ -39,6 +40,8 @@ export default function BlogPage() {
   const featured = category === 'all' && !query && filtered.length > 0 ? filtered[0] : null;
   const list = featured ? filtered.slice(1) : filtered;
 
+  const sec = useMemo(() => mergeSections(settings?.sections), [settings]);
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
       <Navbar youtubeUrl={settings?.social?.youtube} />
@@ -48,10 +51,10 @@ export default function BlogPage() {
           <div>
             <p className="mb-3 font-mono text-[12px] text-[#e85d2a]">Geliştirme notları</p>
             <h1 className="text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px] md:text-[56px]">
-              Blog
+              {sec.blogs.pageTitle}
             </h1>
             <p className="mt-3 max-w-[34rem] text-[16px] text-white/70 sm:text-[17px]">
-              Oyun geliştirme, mobil mimari ve projelerde öğrendiğimiz teknik notlar.
+              {sec.blogs.pageDesc}
             </p>
           </div>
 

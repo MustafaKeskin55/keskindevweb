@@ -21,6 +21,7 @@ import WebsitesGrid from '../components/WebsitesGrid';
 import HeroGlobe from '../components/HeroGlobe';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
 import { MOBILE_APPS, WEB_SITES } from '../lib/projects';
+import { mergeSections } from '../lib/sections';
 
 const SOCIAL_META = [
   { key: 'youtube', label: 'YouTube', Icon: Play },
@@ -53,6 +54,11 @@ export default function HomePage() {
   }, []);
 
   const home = settings?.home || {};
+  const sec = useMemo(() => mergeSections(settings?.sections), [settings]);
+  const marqueeList = useMemo(
+    () => (sec.marquee.items || '').split(',').map((s) => s.trim()).filter(Boolean),
+    [sec.marquee.items]
+  );
   const social = settings?.social || {};
   const contact = settings?.contact || {};
   const youtubeUrl = safeUrl(social.youtube) || DEFAULT_YOUTUBE;
@@ -129,22 +135,21 @@ export default function HomePage() {
             backgroundSize: '28px 28px'
           }}
         >
-          <HeroGlobe />
+          {sec.hero.showGlobe && <HeroGlobe />}
           <div className="relative mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-between px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:min-h-[620px]">
             <div className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
               <div className="max-w-[38rem] animate-rise">
                 <p className="inline-flex items-center gap-2 font-mono text-[12px] text-white/70">
                   <span className="h-2 w-2 rounded-full bg-[#e85d2a]" aria-hidden="true" />
-                  <span>KeskinDev · Yazılım &amp; Teknoloji</span>
+                  <span>{sec.hero.eyebrow}</span>
                 </p>
 
                 <h1 className="mt-5 text-[36px] font-medium leading-[1.06] tracking-[-0.03em] text-white sm:text-[52px] lg:text-[62px]">
-                  Mobil, web, otomasyon ve{' '}
-                  <span className="font-editorial font-normal text-[#f4ede4]">oyun teknolojileri</span>
+                  {sec.hero.title}
                 </h1>
 
                 <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-white/75 sm:text-[18px]">
-                  Fikirden canlı ürüne: mobil uygulamalar, bulut tabanlı web sistemleri, kurumsal otomasyonlar ve Seyir Games oyunları geliştiriyoruz.
+                  {sec.hero.subtitle}
                 </p>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -152,14 +157,14 @@ export default function HomePage() {
                     to="/uygulamalar"
                     className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e85d2a] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#cf4d1f] sm:w-auto"
                   >
-                    <span>Projeleri incele</span>
+                    <span>{sec.hero.primaryCta}</span>
                     <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                   </Link>
                   <a
                     href="#iletisim"
                     className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-6 text-[15px] font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
                   >
-                    <span>İletişime geç</span>
+                    <span>{sec.hero.secondaryCta}</span>
                   </a>
                 </div>
               </div>
@@ -232,37 +237,21 @@ export default function HomePage() {
         </section>
 
         {/* Live Studio Ecosystem Marquee */}
-        <div className="overflow-hidden border-b border-black/[0.08] bg-white py-3.5" aria-hidden="true">
-          <div className="marquee-track items-center gap-8 font-mono text-[12px] text-[#52525b]">
-            {[
-              'Seyir Games',
-              'Ada Medeniyeti',
-              'Masalya',
-              'TİCKO',
-              'Mümin Pusulası',
-              'Proje Odak',
-              'Stokbi',
-              'Site Yönetimi',
-              'Organik Tarım',
-              'Seyir Games',
-              'Ada Medeniyeti',
-              'Masalya',
-              'TİCKO',
-              'Mümin Pusulası',
-              'Proje Odak',
-              'Stokbi',
-              'Site Yönetimi',
-              'Organik Tarım'
-            ].map((item, i) => (
-              <span key={i} className="inline-flex shrink-0 items-center gap-3">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#e85d2a]" />
-                <span>{item}</span>
-              </span>
-            ))}
+        {sec.marquee.visible && marqueeList.length > 0 && (
+          <div className="overflow-hidden border-b border-black/[0.08] bg-white py-3.5" aria-hidden="true">
+            <div className="marquee-track items-center gap-8 font-mono text-[12px] text-[#52525b]">
+              {[...marqueeList, ...marqueeList].map((item, i) => (
+                <span key={i} className="inline-flex shrink-0 items-center gap-3">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e85d2a]" />
+                  <span>{item}</span>
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 01 · Oyunlar (Asymmetric Showcase) */}
+        {sec.games.visible && (
         <section className="py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
@@ -270,7 +259,7 @@ export default function HomePage() {
                 <div>
                   <span className="font-mono text-[12px] text-[#71717a]">01 · Seyir Games</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
-                    Oyunlarımız
+                    {sec.games.title}
                   </h2>
                 </div>
                 <Link
@@ -294,8 +283,10 @@ export default function HomePage() {
             )}
           </div>
         </section>
+        )}
 
         {/* 02 · Mobil Uygulamalar (2x2 Editorial Grid) */}
+        {sec.apps.visible && (
         <section className="border-t border-black/[0.08] bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
@@ -303,7 +294,7 @@ export default function HomePage() {
                 <div>
                   <span className="font-mono text-[12px] text-[#71717a]">02 · Mobil ürünler</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
-                    Mobil Uygulamalar
+                    {sec.apps.title}
                   </h2>
                 </div>
                 <Link
@@ -360,8 +351,10 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        )}
 
         {/* 03 · Web Sitelerimiz (Live 3-Column Preview Grid) */}
+        {sec.websites.visible && (
         <section id="web-siteleri" className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
@@ -369,7 +362,7 @@ export default function HomePage() {
                 <div>
                   <span className="font-mono text-[12px] text-[#71717a]">03 · Canlı sistemler</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
-                    Web Sitelerimiz
+                    {sec.websites.title}
                   </h2>
                 </div>
                 <Link
@@ -385,8 +378,10 @@ export default function HomePage() {
             <WebsitesGrid />
           </div>
         </section>
+        )}
 
         {/* 04 · Son Videolar (Deep Charcoal Asymmetric Split) */}
+        {sec.videos.visible && (
         <section className="bg-[#0e0f12] py-16 text-white sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
@@ -394,7 +389,7 @@ export default function HomePage() {
                 <div>
                   <span className="font-mono text-[12px] text-[#e85d2a]">04 · YouTube ve medya</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] text-white sm:text-[38px]">
-                    Son Videolar
+                    {sec.videos.title}
                   </h2>
                 </div>
                 <a
@@ -488,16 +483,17 @@ export default function HomePage() {
             )}
           </div>
         </section>
+        )}
 
         {/* 05 · Geliştirme Notları */}
-        {blogs && blogs.length > 0 && (
+        {sec.blogs.visible && blogs && blogs.length > 0 && (
           <section className="bg-white py-16 sm:py-24">
             <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
                 <div>
                   <span className="font-mono text-[12px] text-[#71717a]">05 · Blog</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
-                    Geliştirme Notları
+                    {sec.blogs.title}
                   </h2>
                 </div>
                 <Link
@@ -533,15 +529,16 @@ export default function HomePage() {
         )}
 
         {/* Contact */}
+        {sec.contact.visible && (
         <section id="iletisim" className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
           <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
             <div>
               <span className="font-mono text-[12px] text-[#71717a]">İletişim</span>
               <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
-                Projeniz veya iş birliği için ulaşın
+                {sec.contact.title}
               </h2>
               <p className="mt-4 max-w-[34rem] text-[16px] leading-relaxed text-[#52525b]">
-                Oyun geliştirme, mobil yazılım, otomasyon sistemleri veya dijital içerik iş birlikleri için doğrudan mesaj gönderebilirsiniz.
+                {sec.contact.desc}
               </p>
 
               <ul className="mt-8 space-y-3 text-[15px]">
@@ -660,6 +657,7 @@ export default function HomePage() {
             </form>
           </div>
         </section>
+        )}
       </main>
 
       <Footer copyright={settings?.footer?.copyright} address={contact.address} />
