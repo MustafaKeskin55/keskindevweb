@@ -118,6 +118,11 @@ export default function HomePage() {
     }
   }
 
+  const tickoApp = mergedApps.find((a) => (a.slug || a.id) === 'ticko');
+  const stokbiApp = mergedApps.find((a) => (a.slug || a.id) === 'stokbi');
+  const tickoLogo = safeUrl(tickoApp?.coverUrl) || '/assets/logo-ticko.png';
+  const stokbiLogo = safeUrl(stokbiApp?.coverUrl) || '';
+
   const liveWebCount = websites && websites.length > 0 ? websites.length : WEB_SITES.length;
   const liveContentCount = (videos?.length || 0) + (blogs?.length || 0);
 
@@ -198,17 +203,16 @@ export default function HomePage() {
                       : 'border-white/15 hover:-translate-y-1.5 hover:border-white/30'
                   }`}
                 >
-                  <div className="flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] p-3">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-blue-300">
+                  <div className="relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] p-4">
+                    <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 font-mono text-[10px] text-blue-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                       Mobil
                     </span>
-                    <div>
-                      <div className="font-mono text-[20px] font-semibold tabular-nums text-white">25:00</div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                        <div className="h-full w-2/3 rounded-full bg-blue-500" />
-                      </div>
-                    </div>
+                    <img
+                      src={tickoLogo}
+                      alt="TİCKO"
+                      className="h-16 w-16 rounded-2xl object-cover shadow-lg ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
                   <div className="p-3.5">
                     <div className="text-[14px] font-medium text-white group-hover:text-blue-300">TİCKO</div>
@@ -225,17 +229,22 @@ export default function HomePage() {
                       : 'border-white/15 hover:-translate-y-1.5 hover:border-white/30'
                   }`}
                 >
-                  <div className="flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-[#06281e] via-[#0b3b2c] to-[#0e1514] p-3">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                  <div className="relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-[#06281e] via-[#0b3b2c] to-[#0e1514] p-4">
+                    <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                       Web &amp; SaaS
                     </span>
-                    <div className="flex h-10 items-end gap-1.5">
-                      <span className="w-1/4 rounded-t bg-emerald-400/40" style={{ height: '45%' }} />
-                      <span className="w-1/4 rounded-t bg-emerald-400/65" style={{ height: '70%' }} />
-                      <span className="w-1/4 rounded-t bg-emerald-400/85" style={{ height: '55%' }} />
-                      <span className="w-1/4 rounded-t bg-emerald-400" style={{ height: '95%' }} />
-                    </div>
+                    {stokbiLogo ? (
+                      <img
+                        src={stokbiLogo}
+                        alt="Stokbi"
+                        className="h-16 w-16 rounded-2xl object-cover shadow-lg ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="grid h-16 w-16 place-items-center rounded-2xl bg-emerald-500/20 text-[28px] font-semibold text-emerald-300 shadow-lg ring-1 ring-emerald-400/30 transition-transform duration-300 group-hover:scale-105">
+                        S
+                      </div>
+                    )}
                   </div>
                   <div className="p-3.5">
                     <div className="text-[14px] font-medium text-white group-hover:text-emerald-300">Web &amp; Stokbi</div>
