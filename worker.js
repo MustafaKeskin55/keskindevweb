@@ -18,13 +18,27 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
   });
 }
 
+function parseJsonArray(val) {
+  if (Array.isArray(val)) return val;
+  if (typeof val !== 'string' || !val.trim()) return [];
+  try {
+    const parsed = JSON.parse(val);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return val.split('\n').map(s => s.trim()).filter(Boolean);
+  }
+}
+
 function formatAppRow(row) {
   if (!row) return null;
   return {
     ...row,
-    platforms: typeof row.platforms === 'string' ? JSON.parse(row.platforms || '[]') : (row.platforms || []),
-    features: typeof row.features === 'string' ? JSON.parse(row.features || '[]') : (row.features || []),
-    techStack: typeof row.tech_stack === 'string' ? JSON.parse(row.tech_stack || '[]') : (row.tech_stack || []),
+    platforms: parseJsonArray(row.platforms),
+    features: parseJsonArray(row.features),
+    techStack: parseJsonArray(row.tech_stack),
+    gallery: parseJsonArray(row.gallery),
+    coverUrl: row.cover_url || '',
+    videoUrl: row.video_url || '',
     shortDescription: row.short_description,
     fullDescription: row.full_description,
     links: {
@@ -33,6 +47,15 @@ function formatAppRow(row) {
       webDemo: row.web_demo_url || ''
     },
     isActive: Boolean(row.is_active)
+  };
+}
+
+function formatGameRow(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    features: parseJsonArray(row.features),
+    gallery: parseJsonArray(row.gallery)
   };
 }
 
@@ -67,8 +90,21 @@ async function ensureSchema(env) {
       id TEXT PRIMARY KEY, title TEXT NOT NULL, platform TEXT DEFAULT 'YouTube',
       url TEXT NOT NULL, thumbnail_url TEXT, description TEXT,
       is_featured INTEGER DEFAULT 0, sort_order INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1,
-      published_at DATE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`)
+      published_at DATE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS uploads (
+      id TEXT PRIMARY KEY, mime_type TEXT NOT NULL, data TEXT NOT NULL,
+      size INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`)
   ]);
+  const migrations = [
+    "ALTER TABLE games ADD COLUMN features TEXT DEFAULT '[]'",
+    "ALTER TABLE games ADD COLUMN gallery TEXT DEFAULT '[]'",
+    "ALTER TABLE apps ADD COLUMN cover_url TEXT DEFAULT ''",
+    "ALTER TABLE apps ADD COLUMN video_url TEXT DEFAULT ''",
+    "ALTER TABLE apps ADD COLUMN gallery TEXT DEFAULT '[]'"
+  ];
+  for (const sql of migrations) {
+    try { await env.DB.prepare(sql).run(); } catch (_) {}
+  }
   const countRow = await env.DB.prepare('SELECT COUNT(*) as c FROM games').first().catch(() => ({ c: 1 }));
   if ((countRow?.c || 0) === 0) {
     await env.DB.batch([
@@ -95,7 +131,7 @@ async function ensureSchema(env) {
 const CONTENT_TYPES = {
   games: {
     table: 'games', prefix: 'game',
-    fields: ['slug', 'title', 'studio', 'genre', 'age_range', 'short_description', 'description', 'cover_url', 'cover_color', 'play_url', 'store_url', 'video_url', 'status', 'is_featured', 'sort_order', 'is_active'],
+    fields: ['slug', 'title', 'studio', 'genre', 'age_range', 'short_description', 'description', 'features', 'gallery', 'cover_url', 'cover_color', 'play_url', 'store_url', 'video_url', 'status', 'is_featured', 'sort_order', 'is_active'],
     required: ['title'],
     order: 'is_featured DESC, sort_order ASC, created_at DESC'
   },
@@ -108,6 +144,7 @@ const CONTENT_TYPES = {
 };
 
 const BOOL_FIELDS = new Set(['is_featured', 'is_active']);
+const JSON_ARRAY_FIELDS = new Set(['features', 'gallery']);
 
 function slugify(s) {
   const map = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
@@ -120,6 +157,7 @@ function normalizeContent(type, body) {
     let v = body[f];
     if (BOOL_FIELDS.has(f)) v = v === undefined ? (f === 'is_active' ? 1 : 0) : (v === true || v === 1 || v === '1' || v === 'on' ? 1 : 0);
     else if (f === 'sort_order') v = parseInt(v, 10) || 0;
+    else if (JSON_ARRAY_FIELDS.has(f)) v = JSON.stringify(parseJsonArray(v));
     else v = v == null ? '' : String(v).trim();
     out[f] = v;
   }
@@ -209,7 +247,12 @@ async function handleContentRoutes(pathname, method, request, env, isAdmin) {
       return jsonResponse({ success: true, data: merged });
     }
 
-    return jsonResponse({ success: true, data: manual });
+    return jsonResponse({ success: true, data: key === 'games' ? manual.map(formatGameRow) : manual });
+  }
+  if (scope === 'public' && method === 'GET' && id && key === 'games') {
+    const row = await env.DB.prepare('SELECT * FROM games WHERE (slug = ? OR id = ?) AND is_active = 1').bind(id, id).first();
+    if (!row) return jsonResponse({ success: false, error: 'Oyun bulunamadı' }, 404);
+    return jsonResponse({ success: true, data: formatGameRow(row) });
   }
   if (scope === 'public') return null;
 
@@ -456,11 +499,48 @@ export default {
       }
     }
 
+    // Public Media (Uploaded Images from D1)
+    if (pathname.startsWith('/api/media/') && method === 'GET') {
+      const id = pathname.replace('/api/media/', '').trim();
+      try {
+        await ensureSchema(env);
+        const row = await env.DB.prepare('SELECT mime_type, data FROM uploads WHERE id = ?').bind(id).first();
+        if (!row) return new Response('Not Found', { status: 404 });
+        const bin = atob(row.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, {
+          status: 200,
+          headers: {
+            'Content-Type': row.mime_type,
+            'Cache-Control': 'public, max-age=31536000, immutable',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      } catch (_) {
+        return new Response('Error', { status: 500 });
+      }
+    }
+
     // Public Apps
     if (pathname === '/api/public/apps' && method === 'GET') {
       try {
+        await ensureSchema(env);
         const { results } = await env.DB.prepare('SELECT * FROM apps WHERE is_active = 1 ORDER BY created_at ASC').all();
         return jsonResponse({ success: true, data: (results || []).map(formatAppRow) });
+      } catch (err) {
+        return jsonResponse({ success: false, error: err.message }, 500);
+      }
+    }
+
+    // Public Single App by Slug or ID
+    if (pathname.startsWith('/api/public/apps/') && method === 'GET') {
+      const slug = decodeURIComponent(pathname.replace('/api/public/apps/', '').trim());
+      try {
+        await ensureSchema(env);
+        const row = await env.DB.prepare('SELECT * FROM apps WHERE (slug = ? OR id = ?) AND is_active = 1').bind(slug, slug).first();
+        if (!row) return jsonResponse({ success: false, error: 'Proje bulunamadı.' }, 404);
+        return jsonResponse({ success: true, data: formatAppRow(row) });
       } catch (err) {
         return jsonResponse({ success: false, error: err.message }, 500);
       }
@@ -785,9 +865,39 @@ export default {
         }
       }
 
+      // Admin Image Upload -> D1 uploads table
+      if (pathname === '/api/admin/upload' && method === 'POST') {
+        try {
+          await ensureSchema(env);
+          const body = await request.json();
+          let mimeType = body.mimeType || '';
+          let base64 = body.data || '';
+          if (body.dataUrl && typeof body.dataUrl === 'string') {
+            const m = body.dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+            if (!m) return jsonResponse({ error: 'Geçersiz görsel formatı.' }, 400);
+            mimeType = m[1];
+            base64 = m[2];
+          }
+          if (!mimeType.startsWith('image/') || !base64) {
+            return jsonResponse({ error: 'Sadece görsel dosyaları yüklenebilir.' }, 400);
+          }
+          const approxSize = Math.floor((base64.length * 3) / 4);
+          if (approxSize > 1.5 * 1024 * 1024) {
+            return jsonResponse({ error: 'Görsel boyutu 1.5 MB sınırını aşıyor.' }, 400);
+          }
+          const id = 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+          await env.DB.prepare('INSERT INTO uploads (id, mime_type, data, size) VALUES (?, ?, ?, ?)')
+            .bind(id, mimeType, base64, approxSize).run();
+          return jsonResponse({ success: true, id, url: '/api/media/' + id }, 201);
+        } catch (err) {
+          return jsonResponse({ error: 'Görsel yüklenemedi: ' + err.message }, 500);
+        }
+      }
+
       // Apps: GET
       if (pathname === '/api/admin/apps' && method === 'GET') {
         try {
+          await ensureSchema(env);
           const { results } = await env.DB.prepare('SELECT * FROM apps ORDER BY created_at ASC').all();
           return jsonResponse({ success: true, data: (results || []).map(formatAppRow) });
         } catch (err) {
@@ -798,36 +908,39 @@ export default {
       // Apps: POST
       if (pathname === '/api/admin/apps' && method === 'POST') {
         try {
+          await ensureSchema(env);
           const body = await request.json();
-          const { id, name, slug, tagline, category, platforms, status, shortDescription, fullDescription, features, techStack, links, isActive } = body;
+          const { id, name, slug, tagline, category, platforms, status, shortDescription, fullDescription, features, techStack, links, coverUrl, videoUrl, gallery, isActive } = body;
           if (!name || !category) {
             return jsonResponse({ error: 'Uygulama adı ve kategori zorunludur.' }, 400);
           }
 
-          const appId = id || (slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')) || 'app-' + Date.now();
+          const appId = id || (slug || slugify(name)) || 'app-' + Date.now();
           const safeSlug = slug || appId;
-          const pList = Array.isArray(platforms) ? platforms : (typeof platforms === 'string' ? platforms.split(',').map(s => s.trim()) : []);
-          const fList = Array.isArray(features) ? features : (typeof features === 'string' ? features.split('\n').map(s => s.trim()).filter(Boolean) : []);
+          const pList = Array.isArray(platforms) ? platforms : (typeof platforms === 'string' ? platforms.split(',').map(s => s.trim()).filter(Boolean) : []);
+          const fList = parseJsonArray(features);
           const tList = Array.isArray(techStack) ? techStack : (typeof techStack === 'string' ? techStack.split(',').map(s => s.trim()).filter(Boolean) : []);
+          const gList = parseJsonArray(gallery);
 
           await env.DB.prepare(`
             INSERT INTO apps (
               id, name, slug, tagline, category, platforms, status,
               short_description, full_description, features, tech_stack,
-              play_store_url, app_store_url, web_demo_url, is_active
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              play_store_url, app_store_url, web_demo_url, cover_url, video_url, gallery, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `).bind(
             appId, name, safeSlug, tagline || '', category,
             JSON.stringify(pList), status || 'Yayında',
             shortDescription || '', fullDescription || '',
             JSON.stringify(fList), JSON.stringify(tList),
             links?.playStore || '', links?.appStore || '', links?.webDemo || '',
+            coverUrl || '', videoUrl || '', JSON.stringify(gList),
             isActive !== undefined ? (isActive ? 1 : 0) : 1
           ).run();
 
-          return jsonResponse({ success: true, message: 'Yeni uygulama kaydedildi.', id: appId }, 201);
+          return jsonResponse({ success: true, message: 'Yeni proje kaydedildi.', id: appId }, 201);
         } catch (err) {
-          return jsonResponse({ error: 'Uygulama kaydedilemedi: ' + err.message }, 500);
+          return jsonResponse({ error: 'Proje kaydedilemedi: ' + err.message }, 500);
         }
       }
 
@@ -835,25 +948,29 @@ export default {
       if (pathname.match(/^\/api\/admin\/apps\/[^\/]+$/) && method === 'PUT') {
         const id = pathname.split('/')[4];
         try {
+          await ensureSchema(env);
           const body = await request.json();
-          const { name, slug, tagline, category, platforms, status, shortDescription, fullDescription, features, techStack, links, isActive } = body;
-          const pList = Array.isArray(platforms) ? platforms : (typeof platforms === 'string' ? platforms.split(',').map(s => s.trim()) : []);
-          const fList = Array.isArray(features) ? features : (typeof features === 'string' ? features.split('\n').map(s => s.trim()).filter(Boolean) : []);
+          const { name, slug, tagline, category, platforms, status, shortDescription, fullDescription, features, techStack, links, coverUrl, videoUrl, gallery, isActive } = body;
+          const pList = Array.isArray(platforms) ? platforms : (typeof platforms === 'string' ? platforms.split(',').map(s => s.trim()).filter(Boolean) : []);
+          const fList = parseJsonArray(features);
           const tList = Array.isArray(techStack) ? techStack : (typeof techStack === 'string' ? techStack.split(',').map(s => s.trim()).filter(Boolean) : []);
+          const gList = parseJsonArray(gallery);
 
           await env.DB.prepare(`
             UPDATE apps SET
               name = ?, slug = ?, tagline = ?, category = ?, platforms = ?, status = ?,
               short_description = ?, full_description = ?, features = ?, tech_stack = ?,
-              play_store_url = ?, app_store_url = ?, web_demo_url = ?, is_active = ?,
+              play_store_url = ?, app_store_url = ?, web_demo_url = ?,
+              cover_url = ?, video_url = ?, gallery = ?, is_active = ?,
               updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
           `).bind(
-            name, slug, tagline || '', category,
+            name, slug || slugify(name), tagline || '', category,
             JSON.stringify(pList), status || 'Yayında',
             shortDescription || '', fullDescription || '',
             JSON.stringify(fList), JSON.stringify(tList),
             links?.playStore || '', links?.appStore || '', links?.webDemo || '',
+            coverUrl || '', videoUrl || '', JSON.stringify(gList),
             isActive ? 1 : 0,
             id
           ).run();

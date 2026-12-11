@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { adminFetch } from '../../lib/api';
 import { DangerBtn, Field, GhostBtn, Modal, PrimaryBtn, StatusDot, inputCls, textareaCls } from './AdminShared';
+import { CoverUploader, GalleryUploader } from './ImageUploader';
 
 const EMPTY_APP = {
   name: '',
   slug: '',
   tagline: '',
-  category: 'Mobil Uygulama',
-  platforms: 'Android, iOS',
+  category: 'Mobil & Web',
+  platforms: 'Android, Web',
   status: 'Yayında',
   shortDescription: '',
   fullDescription: '',
   features: '',
-  techStack: 'Flutter, Dart',
+  techStack: 'React, Cloudflare Workers',
+  coverUrl: '',
+  videoUrl: '',
+  gallery: [],
   playStore: '',
   appStore: '',
   webDemo: '',
@@ -21,7 +25,7 @@ const EMPTY_APP = {
 };
 
 export function AppsTab({ apps, onReload, onToast }) {
-  const [modalOpen, setModalOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_APP);
   const [saving, setSaving] = useState(false);
@@ -29,7 +33,7 @@ export function AppsTab({ apps, onReload, onToast }) {
   const openNew = () => {
     setEditingId(null);
     setForm(EMPTY_APP);
-    setModalOpen(true);
+    setEditorOpen(true);
   };
 
   const openEdit = (a) => {
@@ -45,12 +49,15 @@ export function AppsTab({ apps, onReload, onToast }) {
       fullDescription: a.fullDescription || '',
       features: (a.features || []).join('\n'),
       techStack: (a.techStack || []).join(', '),
+      coverUrl: a.coverUrl || '',
+      videoUrl: a.videoUrl || '',
+      gallery: Array.isArray(a.gallery) ? a.gallery : [],
       playStore: a.links?.playStore || '',
       appStore: a.links?.appStore || '',
       webDemo: a.links?.webDemo || '',
       isActive: Boolean(a.isActive)
     });
-    setModalOpen(true);
+    setEditorOpen(true);
   };
 
   const handleSave = async (e) => {
@@ -59,12 +66,13 @@ export function AppsTab({ apps, onReload, onToast }) {
     try {
       const payload = {
         ...form,
+        features: form.features.split('\n').map((s) => s.trim()).filter(Boolean),
         links: { playStore: form.playStore, appStore: form.appStore, webDemo: form.webDemo }
       };
       const path = editingId ? `/api/admin/apps/${editingId}` : '/api/admin/apps';
       await adminFetch(path, { method: editingId ? 'PUT' : 'POST', body: payload });
-      setModalOpen(false);
-      onToast(editingId ? 'Uygulama güncellendi' : 'Uygulama eklendi');
+      setEditorOpen(false);
+      onToast(editingId ? 'Proje güncellendi' : 'Yeni proje eklendi');
       onReload();
     } catch (err) {
       onToast(err.message, 'err');
@@ -74,26 +82,150 @@ export function AppsTab({ apps, onReload, onToast }) {
   };
 
   const handleDelete = async (a) => {
-    if (!window.confirm(`"${a.name}" uygulamasını silmek istediğine emin misin?`)) return;
+    if (!window.confirm(`"${a.name}" projesini silmek istediğine emin misin?`)) return;
     try {
       await adminFetch(`/api/admin/apps/${a.id}`, { method: 'DELETE' });
-      onToast('Uygulama silindi');
+      onToast('Proje silindi');
       onReload();
     } catch (err) {
       onToast(err.message, 'err');
     }
   };
 
+  if (editorOpen) {
+    return (
+      <form onSubmit={handleSave} className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <GhostBtn type="button" onClick={() => setEditorOpen(false)}>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+              <span>Listeye dön</span>
+            </GhostBtn>
+            <div>
+              <h2 className="text-[20px] font-medium text-dash-text">
+                {editingId ? 'Projeyi düzenle' : 'Yeni proje / uygulama ekle'}
+              </h2>
+              <p className="text-[12px] text-dash-muted">Tanıtım sayfası: /proje/{form.slug || 'otomatik'}</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <GhostBtn type="button" onClick={() => setEditorOpen(false)}>Vazgeç</GhostBtn>
+            <PrimaryBtn type="submit" disabled={saving}>{saving ? 'Kaydediliyor' : 'Kaydet ve yayınla'}</PrimaryBtn>
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="space-y-6">
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Temel bilgiler</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Proje / Uygulama adı *">
+                  <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="URL Slug">
+                  <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="mumin-pusulasi" className={`${inputCls} font-mono`} />
+                </Field>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="Kategori *">
+                  <input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Mobil & Web, SaaS" className={inputCls} />
+                </Field>
+                <Field label="Durum">
+                  <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}>
+                    <option value="Yayında">Yayında</option>
+                    <option value="Geliştiriliyor">Geliştiriliyor</option>
+                    <option value="Beta">Beta</option>
+                    <option value="Yakında">Yakında</option>
+                  </select>
+                </Field>
+                <Field label="Platformlar (virgülle)">
+                  <input value={form.platforms} onChange={(e) => setForm({ ...form, platforms: e.target.value })} placeholder="Android, iOS, Web" className={inputCls} />
+                </Field>
+              </div>
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Tanıtım içeriği</h3>
+              <Field label="Kısa özet (kartlarda görünür)">
+                <textarea rows={2} value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} className={textareaCls} />
+              </Field>
+              <Field label="Detaylı tanıtım yazısı (tanıtım sayfasında görünür)">
+                <textarea rows={5} value={form.fullDescription} onChange={(e) => setForm({ ...form, fullDescription: e.target.value })} placeholder="Projenin amacı, mimarisi ve kullanıcıya sağladığı faydalar..." className={textareaCls} />
+              </Field>
+              <Field label="Öne çıkan özellikler (her satıra bir madde)">
+                <textarea rows={4} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} placeholder={'Bulut senkronizasyon\nHızlı mobil ve web arayüzü'} className={textareaCls} />
+              </Field>
+              <Field label="Kullanılan teknolojiler (virgülle)">
+                <input value={form.techStack} onChange={(e) => setForm({ ...form, techStack: e.target.value })} placeholder="React, Flutter, Cloudflare Workers, D1" className={inputCls} />
+              </Field>
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Bağlantılar</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Web sitesi / Demo URL">
+                  <input value={form.webDemo} onChange={(e) => setForm({ ...form, webDemo: e.target.value })} placeholder="https://..." className={inputCls} />
+                </Field>
+                <Field label="Google Play URL">
+                  <input value={form.playStore} onChange={(e) => setForm({ ...form, playStore: e.target.value })} placeholder="https://play.google.com/..." className={inputCls} />
+                </Field>
+                <Field label="App Store URL">
+                  <input value={form.appStore} onChange={(e) => setForm({ ...form, appStore: e.target.value })} placeholder="https://apps.apple.com/..." className={inputCls} />
+                </Field>
+                <Field label="Tanıtım videosu (YouTube URL)">
+                  <input value={form.videoUrl} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} placeholder="https://www.youtube.com/watch?v=..." className={inputCls} />
+                </Field>
+              </div>
+            </section>
+          </div>
+
+          <div className="space-y-6">
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Kapak görseli</h3>
+              <CoverUploader
+                value={form.coverUrl}
+                onChange={(url) => setForm({ ...form, coverUrl: url })}
+                onError={(msg) => onToast(msg, 'err')}
+              />
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Ekran görüntüleri galerisi</h3>
+              <GalleryUploader
+                value={form.gallery}
+                onChange={(gallery) => setForm({ ...form, gallery })}
+                onError={(msg) => onToast(msg, 'err')}
+              />
+            </section>
+
+            <section className="space-y-3 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Yayın durumu</h3>
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] text-dash-text-2">
+                <input
+                  type="checkbox"
+                  checked={form.isActive}
+                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                  className="h-4 w-4 accent-sun"
+                />
+                <span>Sitede yayında</span>
+              </label>
+            </section>
+          </div>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-[22px] font-medium text-dash-text">Uygulamalar</h2>
-          <p className="text-[13px] text-dash-muted">Mobil uygulamalar ve yazılımlar</p>
+          <h2 className="text-[22px] font-medium text-dash-text">Uygulamalar ve Web Projeleri</h2>
+          <p className="text-[13px] text-dash-muted">Mobil uygulamalar, SaaS, web siteleri ve otomasyon yazılımları</p>
         </div>
         <PrimaryBtn onClick={openNew}>
           <Plus className="h-4 w-4" strokeWidth={1.75} />
-          <span>Yeni uygulama</span>
+          <span>Yeni proje</span>
         </PrimaryBtn>
       </div>
 
@@ -101,7 +233,7 @@ export function AppsTab({ apps, onReload, onToast }) {
         <table className="w-full text-left text-[13px]">
           <thead className="border-b border-white/[0.08] text-dash-muted">
             <tr>
-              <th className="px-4 py-3 font-medium">Uygulama</th>
+              <th className="px-4 py-3 font-medium">Proje</th>
               <th className="px-4 py-3 font-medium">Kategori</th>
               <th className="px-4 py-3 font-medium">Platformlar</th>
               <th className="px-4 py-3 font-medium">Durum</th>
@@ -112,8 +244,19 @@ export function AppsTab({ apps, onReload, onToast }) {
             {apps.map((a) => (
               <tr key={a.id} className="hover:bg-dash-raised/50">
                 <td className="px-4 py-3">
-                  <div className="font-medium text-dash-text">{a.name}</div>
-                  <div className="text-[12px] text-dash-muted">{a.tagline}</div>
+                  <div className="flex items-center gap-3">
+                    {a.coverUrl ? (
+                      <img src={a.coverUrl} alt="" className="h-10 w-14 shrink-0 rounded-lg border border-white/10 object-cover" />
+                    ) : (
+                      <span className="grid h-10 w-14 shrink-0 place-items-center rounded-lg border border-white/10 bg-dash-raised font-medium text-dash-text">
+                        {(a.name || '?').charAt(0)}
+                      </span>
+                    )}
+                    <div>
+                      <div className="font-medium text-dash-text">{a.name}</div>
+                      <div className="font-mono text-[11px] text-dash-muted">/proje/{a.slug || a.id}</div>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-dash-text-2">{a.category}</td>
                 <td className="px-4 py-3 font-mono text-[12px] text-dash-text-2">{(a.platforms || []).join(', ')}</td>
@@ -122,6 +265,15 @@ export function AppsTab({ apps, onReload, onToast }) {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
+                    <a
+                      href={`/proje/${encodeURIComponent(a.slug || a.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-dash-text-2 hover:bg-dash-raised"
+                      title="Tanıtım sayfasını aç"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </a>
                     <GhostBtn className="h-8 px-2.5 text-[12px]" onClick={() => openEdit(a)}>
                       <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                       <span>Düzenle</span>
@@ -136,62 +288,6 @@ export function AppsTab({ apps, onReload, onToast }) {
           </tbody>
         </table>
       </div>
-
-      <Modal open={modalOpen} title={editingId ? 'Uygulamayı düzenle' : 'Yeni uygulama'} onClose={() => setModalOpen(false)}>
-        <form onSubmit={handleSave} className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Ad *">
-              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Slug">
-              <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Kategori *">
-              <input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Durum">
-              <input value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <Field label="Kısa açıklama">
-            <textarea rows={2} value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} className={textareaCls} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Platformlar (virgülle)">
-              <input value={form.platforms} onChange={(e) => setForm({ ...form, platforms: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Teknolojiler (virgülle)">
-              <input value={form.techStack} onChange={(e) => setForm({ ...form, techStack: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Google Play URL">
-              <input value={form.playStore} onChange={(e) => setForm({ ...form, playStore: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="App Store URL">
-              <input value={form.appStore} onChange={(e) => setForm({ ...form, appStore: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Web Demo URL">
-              <input value={form.webDemo} onChange={(e) => setForm({ ...form, webDemo: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-dash-text-2">
-            <input
-              type="checkbox"
-              checked={form.isActive}
-              onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-              className="h-4 w-4 accent-sun"
-            />
-            <span>Sitede görünür</span>
-          </label>
-          <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-4">
-            <GhostBtn type="button" onClick={() => setModalOpen(false)}>Vazgeç</GhostBtn>
-            <PrimaryBtn type="submit" disabled={saving}>{saving ? 'Kaydediliyor' : 'Kaydet'}</PrimaryBtn>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }

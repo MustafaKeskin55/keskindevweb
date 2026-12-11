@@ -14,67 +14,9 @@ import {
 import Navbar from '../components/Navbar';
 import MiniGame from '../components/MiniGame';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
+import { WEB_PROJECTS } from '../lib/projects';
 
 const COVER_COLORS = ['#7cc4ff', '#ffc53d', '#ff8a65', '#8bd17c', '#c9a7ff', '#ffd6e0'];
-
-const WEB_PROJECTS = [
-  {
-    id: 'mumin-pusulasi',
-    slug: 'mumin-pusulasi',
-    name: 'Mümin Pusulası',
-    category: 'Mobil & Web',
-    shortDescription: 'Ezan vakitleri, kıble pusulası ve masaüstü widget destekli mobil ve web platformu.',
-    platforms: ['Android', 'Web'],
-    links: {
-      webDemo: 'https://muminpusulasi.keskindev.com/',
-      playStore: 'https://play.google.com/store/apps/details?id=com.muminpusulasi.app'
-    }
-  },
-  {
-    id: 'ticko',
-    slug: 'ticko',
-    name: 'TICKO',
-    category: 'Üretkenlik',
-    shortDescription: 'Odaklanma zamanlayıcısı, Co-Focus odaları, alarmlar, notlar ve başarımlar sunan üretkenlik uygulaması.',
-    platforms: ['Android', 'iOS', 'Web'],
-    links: {
-      webDemo: 'https://ticko.keskindev.com/'
-    }
-  },
-  {
-    id: 'site-yonetimi',
-    slug: 'site-yonetimi',
-    name: 'Site Yönetimi',
-    category: 'SaaS & Otomasyon',
-    shortDescription: 'Apartman ve site aidat tahsilatı, kasa takibi, duyuru ve dijital yönetim otomasyonu.',
-    platforms: ['Web', 'Mobil'],
-    links: {
-      webDemo: 'https://siteyonetim.keskindev.com/'
-    }
-  },
-  {
-    id: 'organik-tarim',
-    slug: 'organik-tarim',
-    name: 'Organik Tarım',
-    category: 'Web Platformu',
-    shortDescription: 'Tarım ve organik ürün süreçleri için geliştirilmiş modern dijital web platformu.',
-    platforms: ['Web'],
-    links: {
-      webDemo: 'https://projectorganiktarim.keskindev.com/'
-    }
-  },
-  {
-    id: 'stokbi',
-    slug: 'stokbi',
-    name: 'Stokbi',
-    category: 'Stok & Otomasyon',
-    shortDescription: 'İşletmeler için hızlı stok, envanter ve ürün takip web uygulaması.',
-    platforms: ['Web'],
-    links: {
-      webDemo: 'https://stokbi-web.mustafakeskin2655.workers.dev/'
-    }
-  }
-];
 
 const SOCIAL_META = [
   { key: 'youtube', label: 'YouTube', Icon: Play },
@@ -264,8 +206,9 @@ export default function HomePage() {
                         featured ? 'md:col-span-2 md:flex-row' : ''
                       }`}
                     >
-                      <div
-                        className={`relative overflow-hidden ${
+                      <Link
+                        to={`/oyun/${encodeURIComponent(g.slug || g.id)}`}
+                        className={`relative block overflow-hidden ${
                           featured
                             ? 'aspect-[16/10] border-b-2 border-ink md:aspect-auto md:min-h-[280px] md:flex-[1.3] md:border-b-0 md:border-r-2'
                             : 'aspect-[16/10] border-b-2 border-ink'
@@ -284,15 +227,17 @@ export default function HomePage() {
                             {g.status}
                           </span>
                         )}
-                      </div>
+                      </Link>
 
                       <div className={`flex flex-1 flex-col gap-2 ${featured ? 'p-6 md:p-7' : 'p-5'}`}>
                         <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-ink-muted">
                           {[g.studio, g.genre, g.age_range].filter(Boolean).join(' · ')}
                         </div>
-                        <h3 className={featured ? 'text-[26px] font-semibold leading-tight' : 'text-[20px] font-semibold leading-snug'}>
-                          {g.title}
-                        </h3>
+                        <Link to={`/oyun/${encodeURIComponent(g.slug || g.id)}`} className="hover:underline decoration-sun decoration-[3px] underline-offset-4">
+                          <h3 className={featured ? 'text-[26px] font-semibold leading-tight' : 'text-[20px] font-semibold leading-snug'}>
+                            {g.title}
+                          </h3>
+                        </Link>
                         <p className="text-[15px] text-ink-2">{g.short_description}</p>
                         <div className="mt-auto flex flex-wrap gap-2 pt-3">
                           {play && (
@@ -306,6 +251,12 @@ export default function HomePage() {
                               <span>Oyna</span>
                             </a>
                           )}
+                          <Link
+                            to={`/oyun/${encodeURIComponent(g.slug || g.id)}`}
+                            className="inline-flex h-10 items-center rounded-[10px] border-2 border-ink px-4 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-paper-alt"
+                          >
+                            İncele
+                          </Link>
                           {store && (
                             <a
                               href={store}
@@ -314,16 +265,6 @@ export default function HomePage() {
                               className="inline-flex h-10 items-center rounded-[10px] border-2 border-ink px-4 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-paper-alt"
                             >
                               Mağaza
-                            </a>
-                          )}
-                          {video && (
-                            <a
-                              href={video}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex h-10 items-center rounded-[10px] border-2 border-ink px-4 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-paper-alt"
-                            >
-                              Video
                             </a>
                           )}
                         </div>
@@ -489,53 +430,59 @@ export default function HomePage() {
                 {mergedApps.map((a) => {
                   const web = safeUrl(a.links?.webDemo);
                   const play = safeUrl(a.links?.playStore);
-                  const appStore = safeUrl(a.links?.appStore);
+                  const cover = safeUrl(a.coverUrl);
+                  const detailHref = `/proje/${encodeURIComponent(a.slug || a.id)}`;
                   return (
-                    <article key={a.id} className="flex flex-col gap-2 rounded-2xl border border-ink/10 bg-card p-6">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="text-[20px] font-semibold">{a.name}</h3>
-                        <span className="font-mono text-[12px] text-ink-muted">{a.category}</span>
-                      </div>
-                      <p className="text-[15px] text-ink-2">{a.shortDescription || a.tagline}</p>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {(a.platforms || []).map((p) => (
-                          <span key={p} className="rounded-[6px] bg-paper-alt px-2 py-0.5 font-mono text-[12px] text-ink-2">
-                            {p}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
-                        {web && (
-                          <a
-                            href={web}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                    <article key={a.id} className="flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card transition-colors duration-150 hover:border-ink/30">
+                      {cover && (
+                        <Link to={detailHref} className="block aspect-[16/9] overflow-hidden border-b border-ink/10 bg-paper-alt">
+                          <img src={cover} alt={a.name} loading="lazy" className="h-full w-full object-cover" />
+                        </Link>
+                      )}
+                      <div className="flex flex-1 flex-col gap-2 p-6">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <Link to={detailHref} className="hover:underline decoration-sun decoration-[3px] underline-offset-4">
+                            <h3 className="text-[20px] font-semibold">{a.name}</h3>
+                          </Link>
+                          <span className="font-mono text-[12px] text-ink-muted">{a.category}</span>
+                        </div>
+                        <p className="text-[15px] text-ink-2">{a.shortDescription || a.tagline}</p>
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                          {(a.platforms || []).map((p) => (
+                            <span key={p} className="rounded-[6px] bg-paper-alt px-2 py-0.5 font-mono text-[12px] text-ink-2">
+                              {p}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
+                          <Link
+                            to={detailHref}
                             className="inline-flex items-center gap-1 border-b-2 border-sun pb-0.5 text-[15px] font-medium text-ink"
                           >
-                            <span>Web sitesi</span>
+                            <span>İncele</span>
                             <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-                          </a>
-                        )}
-                        {play && (
-                          <a
-                            href={play}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 border-b border-ink/25 pb-0.5 text-[14px] font-medium text-ink-2 hover:border-ink hover:text-ink"
-                          >
-                            <span>Google Play</span>
-                          </a>
-                        )}
-                        {appStore && (
-                          <a
-                            href={appStore}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 border-b border-ink/25 pb-0.5 text-[14px] font-medium text-ink-2 hover:border-ink hover:text-ink"
-                          >
-                            <span>App Store</span>
-                          </a>
-                        )}
+                          </Link>
+                          {web && (
+                            <a
+                              href={web}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 border-b border-ink/25 pb-0.5 text-[14px] font-medium text-ink-2 hover:border-ink hover:text-ink"
+                            >
+                              <span>Web sitesi</span>
+                            </a>
+                          )}
+                          {play && (
+                            <a
+                              href={play}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 border-b border-ink/25 pb-0.5 text-[14px] font-medium text-ink-2 hover:border-ink hover:text-ink"
+                            >
+                              <span>Google Play</span>
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </article>
                   );

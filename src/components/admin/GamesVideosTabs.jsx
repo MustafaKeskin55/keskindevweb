@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ExternalLink, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { adminFetch, ytId } from '../../lib/api';
 import { DangerBtn, Field, GhostBtn, Modal, PrimaryBtn, StatusDot, inputCls, textareaCls } from './AdminShared';
+import { CoverUploader, GalleryUploader } from './ImageUploader';
 
 const SWATCHES = ['#7cc4ff', '#ffc53d', '#ff8a65', '#8bd17c', '#c9a7ff', '#ffd6e0'];
 
@@ -9,11 +10,13 @@ const EMPTY_GAME = {
   title: '',
   slug: '',
   studio: 'Seyir Games',
-  genre: 'Arcade',
-  age_range: '6+',
+  genre: 'Web Strateji',
+  age_range: '7+',
   status: 'Yayında',
   short_description: '',
   description: '',
+  features: '',
+  gallery: [],
   cover_url: '',
   cover_color: '#ffc53d',
   play_url: '',
@@ -25,7 +28,7 @@ const EMPTY_GAME = {
 };
 
 export function GamesTab({ games, onReload, onToast }) {
-  const [modalOpen, setModalOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_GAME);
   const [saving, setSaving] = useState(false);
@@ -33,7 +36,7 @@ export function GamesTab({ games, onReload, onToast }) {
   const openNew = () => {
     setEditingId(null);
     setForm(EMPTY_GAME);
-    setModalOpen(true);
+    setEditorOpen(true);
   };
 
   const openEdit = (g) => {
@@ -47,6 +50,8 @@ export function GamesTab({ games, onReload, onToast }) {
       status: g.status || 'Yayında',
       short_description: g.short_description || '',
       description: g.description || '',
+      features: Array.isArray(g.features) ? g.features.join('\n') : '',
+      gallery: Array.isArray(g.gallery) ? g.gallery : [],
       cover_url: g.cover_url || '',
       cover_color: g.cover_color || '#ffc53d',
       play_url: g.play_url || '',
@@ -56,16 +61,20 @@ export function GamesTab({ games, onReload, onToast }) {
       is_featured: g.is_featured ? 1 : 0,
       is_active: g.is_active ? 1 : 0
     });
-    setModalOpen(true);
+    setEditorOpen(true);
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = {
+        ...form,
+        features: form.features.split('\n').map((s) => s.trim()).filter(Boolean)
+      };
       const path = editingId ? `/api/admin/games/${editingId}` : '/api/admin/games';
-      await adminFetch(path, { method: editingId ? 'PUT' : 'POST', body: form });
-      setModalOpen(false);
+      await adminFetch(path, { method: editingId ? 'PUT' : 'POST', body: payload });
+      setEditorOpen(false);
       onToast(editingId ? 'Oyun güncellendi' : 'Yeni oyun eklendi');
       onReload();
     } catch (err) {
@@ -86,6 +95,165 @@ export function GamesTab({ games, onReload, onToast }) {
     }
   };
 
+  if (editorOpen) {
+    return (
+      <form onSubmit={handleSave} className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <GhostBtn type="button" onClick={() => setEditorOpen(false)}>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+              <span>Listeye dön</span>
+            </GhostBtn>
+            <div>
+              <h2 className="text-[20px] font-medium text-dash-text">
+                {editingId ? 'Oyunu düzenle' : 'Yeni oyun oluştur'}
+              </h2>
+              <p className="text-[12px] text-dash-muted">Tanıtım sayfası: /oyun/{form.slug || 'otomatik'}</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <GhostBtn type="button" onClick={() => setEditorOpen(false)}>Vazgeç</GhostBtn>
+            <PrimaryBtn type="submit" disabled={saving}>{saving ? 'Kaydediliyor' : 'Kaydet ve yayınla'}</PrimaryBtn>
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          {/* Left column */}
+          <div className="space-y-6">
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Temel bilgiler</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Oyun adı *">
+                  <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="URL Slug (boş bırakırsan otomatik)">
+                  <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="ada-medeniyeti" className={`${inputCls} font-mono`} />
+                </Field>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-4">
+                <Field label="Stüdyo">
+                  <input value={form.studio} onChange={(e) => setForm({ ...form, studio: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Tür">
+                  <input value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} placeholder="Web Strateji" className={inputCls} />
+                </Field>
+                <Field label="Yaş aralığı">
+                  <input value={form.age_range} onChange={(e) => setForm({ ...form, age_range: e.target.value })} placeholder="7+" className={inputCls} />
+                </Field>
+                <Field label="Durum">
+                  <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}>
+                    <option value="Yayında">Yayında</option>
+                    <option value="Yakında">Yakında</option>
+                    <option value="Geliştiriliyor">Geliştiriliyor</option>
+                    <option value="Beta">Beta</option>
+                  </select>
+                </Field>
+              </div>
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Tanıtım içeriği</h3>
+              <Field label="Kısa özet (kartlarda görünür)">
+                <textarea rows={2} value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} className={textareaCls} />
+              </Field>
+              <Field label="Detaylı tanıtım yazısı (tanıtım sayfasında görünür)">
+                <textarea rows={5} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Oyun hakkında detaylı bilgi, oynanış ve hikaye..." className={textareaCls} />
+              </Field>
+              <Field label="Öne çıkan özellikler (her satıra bir madde)">
+                <textarea rows={4} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} placeholder={'Kurulum gerektirmeden tarayıcıda oynanır\nMobil ve masaüstü uyumlu'} className={textareaCls} />
+              </Field>
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Bağlantılar</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Oyna bağlantısı (Web URL)">
+                  <input value={form.play_url} onChange={(e) => setForm({ ...form, play_url: e.target.value })} placeholder="https://..." className={inputCls} />
+                </Field>
+                <Field label="Mağaza bağlantısı (Play / App Store)">
+                  <input value={form.store_url} onChange={(e) => setForm({ ...form, store_url: e.target.value })} placeholder="https://..." className={inputCls} />
+                </Field>
+              </div>
+              <Field label="Tanıtım videosu (YouTube URL)">
+                <input value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} placeholder="https://www.youtube.com/watch?v=..." className={inputCls} />
+              </Field>
+            </section>
+          </div>
+
+          {/* Right column: Media & Publish */}
+          <div className="space-y-6">
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Kapak görseli</h3>
+              <CoverUploader
+                value={form.cover_url}
+                onChange={(url) => setForm({ ...form, cover_url: url })}
+                onError={(msg) => onToast(msg, 'err')}
+              />
+              <Field label="Kapak arka plan rengi (görsel yoksa)">
+                <div className="flex items-center gap-2 pt-1">
+                  {SWATCHES.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setForm({ ...form, cover_color: c })}
+                      className={`h-7 w-7 cursor-pointer rounded-md border ${
+                        form.cover_color === c ? 'border-white ring-2 ring-sun' : 'border-white/15'
+                      }`}
+                      style={{ backgroundColor: c }}
+                      aria-label={c}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={form.cover_color}
+                    onChange={(e) => setForm({ ...form, cover_color: e.target.value })}
+                    className="h-7 w-9 cursor-pointer rounded border border-white/15 bg-transparent"
+                  />
+                </div>
+              </Field>
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Ekran görüntüleri galerisi</h3>
+              <GalleryUploader
+                value={form.gallery}
+                onChange={(gallery) => setForm({ ...form, gallery })}
+                onError={(msg) => onToast(msg, 'err')}
+              />
+            </section>
+
+            <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+              <h3 className="text-[15px] font-medium text-dash-text">Yayın ayarları</h3>
+              <Field label="Sıra numarası">
+                <input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} className={inputCls} />
+              </Field>
+              <div className="space-y-2.5 pt-1 text-[13px] text-dash-text-2">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.is_featured)}
+                    onChange={(e) => setForm({ ...form, is_featured: e.target.checked ? 1 : 0 })}
+                    className="h-4 w-4 accent-sun"
+                  />
+                  <span>Öne çıkan oyun (ana sayfada geniş kart)</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.is_active)}
+                    onChange={(e) => setForm({ ...form, is_active: e.target.checked ? 1 : 0 })}
+                    className="h-4 w-4 accent-sun"
+                  />
+                  <span>Sitede yayında</span>
+                </label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -102,9 +270,7 @@ export function GamesTab({ games, onReload, onToast }) {
       {games.length === 0 ? (
         <div className="rounded-xl border border-dashed border-white/10 bg-dash-card p-10 text-center">
           <p className="text-[14px] text-dash-text-2">Henüz oyun eklenmemiş.</p>
-          <PrimaryBtn onClick={openNew} className="mt-4">
-            İlk oyunu ekle
-          </PrimaryBtn>
+          <PrimaryBtn onClick={openNew} className="mt-4">İlk oyunu ekle</PrimaryBtn>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-white/[0.08] bg-dash-card">
@@ -123,18 +289,22 @@ export function GamesTab({ games, onReload, onToast }) {
                 <tr key={g.id} className="hover:bg-dash-raised/50">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <span
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 text-[15px] font-semibold text-ink"
-                        style={{ backgroundColor: g.cover_color || '#ffc53d' }}
-                      >
-                        {(g.title || '?').charAt(0)}
-                      </span>
+                      {g.cover_url ? (
+                        <img src={g.cover_url} alt="" className="h-10 w-14 shrink-0 rounded-lg border border-white/10 object-cover" />
+                      ) : (
+                        <span
+                          className="grid h-10 w-14 shrink-0 place-items-center rounded-lg border border-white/10 text-[15px] font-semibold text-ink"
+                          style={{ backgroundColor: g.cover_color || '#ffc53d' }}
+                        >
+                          {(g.title || '?').charAt(0)}
+                        </span>
+                      )}
                       <div>
                         <div className="flex items-center gap-1.5 font-medium text-dash-text">
                           <span>{g.title}</span>
                           {g.is_featured ? <Star className="h-3.5 w-3.5 fill-sun text-sun" strokeWidth={1.75} /> : null}
                         </div>
-                        <div className="text-[12px] text-dash-muted">{g.studio}</div>
+                        <div className="font-mono text-[11px] text-dash-muted">/oyun/{g.slug || g.id}</div>
                       </div>
                     </div>
                   </td>
@@ -147,6 +317,15 @@ export function GamesTab({ games, onReload, onToast }) {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
+                      <a
+                        href={`/oyun/${encodeURIComponent(g.slug || g.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-dash-text-2 hover:bg-dash-raised"
+                        title="Tanıtım sayfasını aç"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </a>
                       <GhostBtn className="h-8 px-2.5 text-[12px]" onClick={() => openEdit(g)}>
                         <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                         <span>Düzenle</span>
@@ -162,116 +341,6 @@ export function GamesTab({ games, onReload, onToast }) {
           </table>
         </div>
       )}
-
-      <Modal open={modalOpen} title={editingId ? 'Oyunu düzenle' : 'Yeni oyun ekle'} onClose={() => setModalOpen(false)}>
-        <form onSubmit={handleSave} className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Oyun adı *">
-              <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Stüdyo">
-              <input value={form.studio} onChange={(e) => setForm({ ...form, studio: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Tür">
-              <input value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} placeholder="Arcade, Bulmaca" className={inputCls} />
-            </Field>
-            <Field label="Yaş aralığı">
-              <input value={form.age_range} onChange={(e) => setForm({ ...form, age_range: e.target.value })} placeholder="6+, Tüm yaşlar" className={inputCls} />
-            </Field>
-            <Field label="Durum">
-              <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={inputCls}>
-                <option value="Yayında">Yayında</option>
-                <option value="Yakında">Yakında</option>
-                <option value="Geliştiriliyor">Geliştiriliyor</option>
-                <option value="Beta">Beta</option>
-              </select>
-            </Field>
-          </div>
-
-          <Field label="Kısa açıklama">
-            <textarea rows={2} value={form.short_description} onChange={(e) => setForm({ ...form, short_description: e.target.value })} className={textareaCls} />
-          </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Oyna bağlantısı (Web URL)">
-              <input value={form.play_url} onChange={(e) => setForm({ ...form, play_url: e.target.value })} placeholder="https://..." className={inputCls} />
-            </Field>
-            <Field label="Mağaza bağlantısı (Play / App Store)">
-              <input value={form.store_url} onChange={(e) => setForm({ ...form, store_url: e.target.value })} placeholder="https://..." className={inputCls} />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tanıtım videosu (YouTube URL)">
-              <input value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} placeholder="https://youtube.com/watch?v=..." className={inputCls} />
-            </Field>
-            <Field label="Kapak görseli URL (isteğe bağlı)">
-              <input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://..." className={inputCls} />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Kapak rengi">
-              <div className="flex items-center gap-2">
-                {SWATCHES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setForm({ ...form, cover_color: c })}
-                    className={`h-7 w-7 cursor-pointer rounded-md border ${
-                      form.cover_color === c ? 'border-white ring-2 ring-sun' : 'border-white/15'
-                    }`}
-                    style={{ backgroundColor: c }}
-                    aria-label={c}
-                  />
-                ))}
-                <input
-                  type="color"
-                  value={form.cover_color}
-                  onChange={(e) => setForm({ ...form, cover_color: e.target.value })}
-                  className="h-7 w-9 cursor-pointer rounded border border-white/15 bg-transparent"
-                />
-              </div>
-            </Field>
-            <Field label="Sıra numarası">
-              <input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} className={inputCls} />
-            </Field>
-          </div>
-
-          <div className="flex flex-wrap gap-6 pt-1 text-[13px] text-dash-text-2">
-            <label className="inline-flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={Boolean(form.is_featured)}
-                onChange={(e) => setForm({ ...form, is_featured: e.target.checked ? 1 : 0 })}
-                className="h-4 w-4 accent-sun"
-              />
-              <span>Öne çıkan oyun (geniş kart)</span>
-            </label>
-            <label className="inline-flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={Boolean(form.is_active)}
-                onChange={(e) => setForm({ ...form, is_active: e.target.checked ? 1 : 0 })}
-                className="h-4 w-4 accent-sun"
-              />
-              <span>Sitede görünür</span>
-            </label>
-          </div>
-
-          <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-4">
-            <GhostBtn type="button" onClick={() => setModalOpen(false)}>
-              Vazgeç
-            </GhostBtn>
-            <PrimaryBtn type="submit" disabled={saving}>
-              {saving ? 'Kaydediliyor' : 'Kaydet'}
-            </PrimaryBtn>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }
@@ -351,7 +420,7 @@ export function VideosTab({ videos, onReload, onToast }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-[22px] font-medium text-dash-text">Videolar</h2>
-          <p className="text-[13px] text-dash-muted">YouTube, Shorts, TikTok ve Instagram videoları</p>
+          <p className="text-[13px] text-dash-muted">YouTube kanalından videolar otomatik çekilir; buradan öne çıkarabilir veya Shorts/TikTok ekleyebilirsin</p>
         </div>
         <PrimaryBtn onClick={openNew}>
           <Plus className="h-4 w-4" strokeWidth={1.75} />
@@ -361,10 +430,8 @@ export function VideosTab({ videos, onReload, onToast }) {
 
       {videos.length === 0 ? (
         <div className="rounded-xl border border-dashed border-white/10 bg-dash-card p-10 text-center">
-          <p className="text-[14px] text-dash-text-2">Henüz video eklenmemiş.</p>
-          <PrimaryBtn onClick={openNew} className="mt-4">
-            İlk videoyu ekle
-          </PrimaryBtn>
+          <p className="text-[14px] text-dash-text-2">Manuel sabitlenmiş video yok (YouTube RSS otomatik aktif).</p>
+          <PrimaryBtn onClick={openNew} className="mt-4">Manuel video ekle</PrimaryBtn>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -445,8 +512,12 @@ export function VideosTab({ videos, onReload, onToast }) {
             </div>
           )}
 
-          <Field label="Özel kapak URL (isteğe bağlı)">
-            <input value={form.thumbnail_url} onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })} placeholder="Boş bırakılabilir" className={inputCls} />
+          <Field label="Özel kapak görseli (isteğe bağlı)">
+            <CoverUploader
+              value={form.thumbnail_url}
+              onChange={(url) => setForm({ ...form, thumbnail_url: url })}
+              onError={(msg) => onToast(msg, 'err')}
+            />
           </Field>
 
           <Field label="Kısa not">
@@ -475,12 +546,8 @@ export function VideosTab({ videos, onReload, onToast }) {
           </div>
 
           <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-4">
-            <GhostBtn type="button" onClick={() => setModalOpen(false)}>
-              Vazgeç
-            </GhostBtn>
-            <PrimaryBtn type="submit" disabled={saving}>
-              {saving ? 'Kaydediliyor' : 'Kaydet'}
-            </PrimaryBtn>
+            <GhostBtn type="button" onClick={() => setModalOpen(false)}>Vazgeç</GhostBtn>
+            <PrimaryBtn type="submit" disabled={saving}>{saving ? 'Kaydediliyor' : 'Kaydet'}</PrimaryBtn>
           </div>
         </form>
       </Modal>
