@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "echo Build OK",
+    "dev:ui": "vite",
+    "build": "vite build",
     "dev:cf": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:d1:init": "wrangler d1 execute keskindev --remote --file=./database/keskindev_full.sql",
@@ -24,9 +25,17 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "lucide-react": "^1.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2",
     "wrangler": "^4.151.3"
   }
 }

@@ -49,6 +49,105 @@ function formatBlogRow(row) {
 }
 
 // ==========================================
+// CONTENT TYPES: GAMES & VIDEOS (auto-migrated)
+// ==========================================
+
+let schemaReady = false;
+async function ensureSchema(env) {
+  if (schemaReady || !env.DB) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS games (
+      id TEXT PRIMARY KEY, slug TEXT UNIQUE, title TEXT NOT NULL,
+      studio TEXT DEFAULT 'Seyir Games', genre TEXT, age_range TEXT,
+      short_description TEXT, description TEXT, cover_url TEXT, cover_color TEXT,
+      play_url TEXT, store_url TEXT, video_url TEXT, status TEXT DEFAULT 'Yayında',
+      is_featured INTEGER DEFAULT 0, sort_order INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS videos (
+      id TEXT PRIMARY KEY, title TEXT NOT NULL, platform TEXT DEFAULT 'YouTube',
+      url TEXT NOT NULL, thumbnail_url TEXT, description TEXT,
+      is_featured INTEGER DEFAULT 0, sort_order INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1,
+      published_at DATE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`)
+  ]);
+  schemaReady = true;
+}
+
+const CONTENT_TYPES = {
+  games: {
+    table: 'games', prefix: 'game',
+    fields: ['slug', 'title', 'studio', 'genre', 'age_range', 'short_description', 'description', 'cover_url', 'cover_color', 'play_url', 'store_url', 'video_url', 'status', 'is_featured', 'sort_order', 'is_active'],
+    required: ['title'],
+    order: 'is_featured DESC, sort_order ASC, created_at DESC'
+  },
+  videos: {
+    table: 'videos', prefix: 'vid',
+    fields: ['title', 'platform', 'url', 'thumbnail_url', 'description', 'is_featured', 'sort_order', 'is_active', 'published_at'],
+    required: ['title', 'url'],
+    order: 'is_featured DESC, sort_order ASC, published_at DESC, created_at DESC'
+  }
+};
+
+const BOOL_FIELDS = new Set(['is_featured', 'is_active']);
+
+function slugify(s) {
+  const map = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
+  return String(s || '').toLowerCase().replace(/[çğıöşü]/g, c => map[c]).replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+function normalizeContent(type, body) {
+  const out = {};
+  for (const f of type.fields) {
+    let v = body[f];
+    if (BOOL_FIELDS.has(f)) v = v === undefined ? (f === 'is_active' ? 1 : 0) : (v === true || v === 1 || v === '1' || v === 'on' ? 1 : 0);
+    else if (f === 'sort_order') v = parseInt(v, 10) || 0;
+    else v = v == null ? '' : String(v).trim();
+    out[f] = v;
+  }
+  if ('slug' in out && !out.slug) out.slug = slugify(out.title) || type.prefix + '-' + Date.now();
+  return out;
+}
+
+async function handleContentRoutes(pathname, method, request, env, isAdmin) {
+  const m = pathname.match(/^\/api\/(public|admin)\/(games|videos)(?:\/([^\/]+))?$/);
+  if (!m) return null;
+  const [, scope, key, id] = m;
+  if ((scope === 'admin') !== isAdmin) return null;
+  const type = CONTENT_TYPES[key];
+  await ensureSchema(env);
+
+  if (method === 'GET' && !id) {
+    const where = scope === 'public' ? 'WHERE is_active = 1' : '';
+    const { results } = await env.DB.prepare(`SELECT * FROM ${type.table} ${where} ORDER BY ${type.order}`).all();
+    return jsonResponse({ success: true, data: results || [] });
+  }
+  if (scope === 'public') return null;
+
+  if (method === 'POST' && !id) {
+    const body = await request.json();
+    const data = normalizeContent(type, body);
+    for (const r of type.required) if (!data[r]) return jsonResponse({ error: 'Zorunlu alan eksik: ' + r }, 400);
+    const newId = type.prefix + '-' + Date.now();
+    const cols = ['id', ...type.fields];
+    await env.DB.prepare(`INSERT INTO ${type.table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`)
+      .bind(newId, ...type.fields.map(f => data[f])).run();
+    return jsonResponse({ success: true, id: newId, message: 'Kaydedildi' }, 201);
+  }
+  if (method === 'PUT' && id) {
+    const body = await request.json();
+    const data = normalizeContent(type, body);
+    for (const r of type.required) if (!data[r]) return jsonResponse({ error: 'Zorunlu alan eksik: ' + r }, 400);
+    await env.DB.prepare(`UPDATE ${type.table} SET ${type.fields.map(f => f + ' = ?').join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`)
+      .bind(...type.fields.map(f => data[f]), id).run();
+    return jsonResponse({ success: true, message: 'Güncellendi' });
+  }
+  if (method === 'DELETE' && id) {
+    await env.DB.prepare(`DELETE FROM ${type.table} WHERE id = ?`).bind(id).run();
+    return jsonResponse({ success: true, message: 'Silindi' });
+  }
+  return null;
+}
+
+// ==========================================
 // SECURITY: RATE LIMITING & CRYPTOGRAPHIC AUTH
 // ==========================================
 
@@ -342,7 +441,18 @@ export default {
               github: map.social_github || '',
               playStore: map.social_playstore || '',
               twitter: map.social_twitter || '',
-              linkedin: map.social_linkedin || ''
+              linkedin: map.social_linkedin || '',
+              youtube: map.social_youtube || 'https://www.youtube.com/channel/UCTYThv6r5xXn78DlCOGKjIg',
+              instagram: map.social_instagram || '',
+              tiktok: map.social_tiktok || ''
+            },
+            home: {
+              title: map.home_title || 'Oyun yapıyorum, videosunu çekiyorum',
+              subtitle: map.home_subtitle || 'Ben Mustafa. Seyir Games stüdyosunda tarayıcıda oynanan oyunlar geliştiriyorum, yapım sürecini de YouTube kanalımda paylaşıyorum.',
+              ctaText: map.home_cta_text || 'Oyunlara bak',
+              studioName: map.studio_name || 'Seyir Games',
+              studioText: map.studio_text || 'Seyir Games, çocukların ve ailelerin birlikte oynayabileceği kısa, renkli ve reklamı az web oyunları yapan küçük bir stüdyo. Oyunların çoğu telefonda ve bilgisayarda kurulum gerektirmeden açılıyor.',
+              studioLogo: map.studio_logo_url || ''
             },
             geo: {
               region: map.geo_region || 'TR-38',
@@ -351,7 +461,7 @@ export default {
               longitude: parseFloat(map.geo_longitude) || 35.4826
             },
             seo: {
-              title: map.seo_title || 'KeskinDev | Modern Mobil, SaaS & Kurumsal Yazılım Teknolojileri',
+              title: map.seo_title || 'KeskinDev | Seyir Games ve web oyunları',
               description: map.seo_description || 'KeskinDev; Mümin Pusulası, Site Yönetimi ve Ticko gibi mobil uygulamalar, SaaS ve kurumsal yazılımlar geliştiren teknoloji kuruluşu.',
               metaKeywords: map.seo_keywords || 'keskindev, mümin pusulası, site yönetimi, ticko'
             },
@@ -361,6 +471,16 @@ export default {
             }
           }
         });
+      } catch (err) {
+        return jsonResponse({ success: false, error: err.message }, 500);
+      }
+    }
+
+    // Public Games & Videos
+    if (pathname.startsWith('/api/public/games') || pathname.startsWith('/api/public/videos')) {
+      try {
+        const res = await handleContentRoutes(pathname, method, request, env, false);
+        if (res) return res;
       } catch (err) {
         return jsonResponse({ success: false, error: err.message }, 500);
       }
@@ -453,9 +573,22 @@ export default {
         return jsonResponse({ error: 'Yetkisiz erişim. Lütfen giriş yapın.' }, 401);
       }
 
+      // Admin Games & Videos
+      if (pathname.startsWith('/api/admin/games') || pathname.startsWith('/api/admin/videos')) {
+        try {
+          const res = await handleContentRoutes(pathname, method, request, env, true);
+          if (res) return res;
+        } catch (err) {
+          return jsonResponse({ error: 'İşlem başarısız: ' + err.message }, 500);
+        }
+      }
+
       // Admin Stats
       if (pathname === '/api/admin/stats' && method === 'GET') {
         try {
+          await ensureSchema(env);
+          const totalGames = (await env.DB.prepare('SELECT COUNT(*) as count FROM games').first())?.count || 0;
+          const totalVideos = (await env.DB.prepare('SELECT COUNT(*) as count FROM videos').first())?.count || 0;
           const totalApps = (await env.DB.prepare('SELECT COUNT(*) as count FROM apps').first())?.count || 0;
           const totalBlogs = (await env.DB.prepare('SELECT COUNT(*) as count FROM blogs').first())?.count || 0;
           const totalAdKeys = (await env.DB.prepare('SELECT COUNT(*) as count FROM ad_keys').first())?.count || 0;
@@ -464,7 +597,7 @@ export default {
 
           return jsonResponse({
             success: true,
-            data: { totalApps, totalBlogs, totalAdKeys, activeAdKeys, unreadMessages }
+            data: { totalApps, totalBlogs, totalAdKeys, activeAdKeys, unreadMessages, totalGames, totalVideos }
           });
         } catch (err) {
           return jsonResponse({ success: false, error: err.message }, 500);
@@ -859,6 +992,9 @@ export default {
           const blogs = (await env.DB.prepare('SELECT * FROM blogs').all()).results;
           const messages = (await env.DB.prepare('SELECT * FROM messages').all()).results;
           const settings = (await env.DB.prepare('SELECT * FROM settings').all()).results;
+          await ensureSchema(env);
+          const games = (await env.DB.prepare('SELECT * FROM games').all()).results;
+          const videos = (await env.DB.prepare('SELECT * FROM videos').all()).results;
 
           return jsonResponse({
             exportDate: new Date().toISOString(),
@@ -867,7 +1003,9 @@ export default {
             adKeys,
             blogs,
             messages,
-            settings
+            settings,
+            games,
+            videos
           });
         } catch (err) {
           return jsonResponse({ error: 'Yedek alınamadı: ' + err.message }, 500);
@@ -879,12 +1017,6 @@ export default {
     // 4. STATIC ASSETS & SPA ROUTING
     // ==========================================
     if (env.ASSETS) {
-      if (pathname === '/blog') {
-        return env.ASSETS.fetch(new Request(new URL('/blog.html', request.url), request));
-      }
-      if (pathname === '/admin') {
-        return env.ASSETS.fetch(new Request(new URL('/admin.html', request.url), request));
-      }
       if (pathname === '/privacy' || pathname === '/gizlilik' || pathname === '/privacy-policy') {
         return env.ASSETS.fetch(new Request(new URL('/privacy.html', request.url), request));
       }
