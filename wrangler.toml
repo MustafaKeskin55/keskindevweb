@@ -1,13 +1,17 @@
-name = "keskindev"
+name = "keskindevweb"
 main = "worker.js"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
 
 # Custom Domain Routing
-routes = [
-  { pattern = "keskindev.com/*", zone_name = "keskindev.com" },
-  { pattern = "www.keskindev.com/*", zone_name = "keskindev.com" }
-]
+# Not: keskindev.com/* rotalari su an eski "keskindev" worker'ina bagli oldugu icin
+# CI deploy'unun takilmamasi adina kapatildi. Cloudflare Dashboard -> Workers & Pages
+# altindan eski "keskindev" worker'inin domain baglantisini kaldirip "keskindevweb"
+# worker'ina ozel domain olarak ekleyebilir veya asagidaki satirlari tekrar acabilirsin.
+# routes = [
+#   { pattern = "keskindev.com/*", zone_name = "keskindev.com" },
+#   { pattern = "www.keskindev.com/*", zone_name = "keskindev.com" }
+# ]
 
 [observability.logs]
 enabled = false

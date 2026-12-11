@@ -107,6 +107,60 @@ function normalizeContent(type, body) {
   return out;
 }
 
+const DEFAULT_YT_CHANNEL_ID = 'UCTYThv6r5xXn78DlCOGKjIg';
+
+function extractYoutubeChannelId(url) {
+  const m = String(url || '').match(/\/channel\/(UC[\w-]+)/i);
+  return m ? m[1] : DEFAULT_YT_CHANNEL_ID;
+}
+
+function extractYoutubeVideoId(url) {
+  const m = String(url || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+
+function decodeXml(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+async function fetchYoutubeRssVideos(channelId) {
+  try {
+    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+    const res = await fetch(rssUrl, { cf: { cacheTtl: 1800, cacheEverything: true } });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) || [];
+    return entries.slice(0, 10).map((entry) => {
+      const videoId = (entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1] || '';
+      const title = decodeXml((entry.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
+      const published = (entry.match(/<published>([^<]+)<\/published>/) || [])[1] || '';
+      const rawDesc = decodeXml((entry.match(/<media:description>([\s\S]*?)<\/media:description>/) || [])[1] || '');
+      const firstLine = rawDesc.split('\n').map((s) => s.trim()).find(Boolean) || '';
+      const description = firstLine.length > 160 ? firstLine.slice(0, 157) + '...' : firstLine;
+      return {
+        id: 'yt-' + videoId,
+        title,
+        platform: 'YouTube',
+        url: `https://www.youtube.com/watch?v=${videoId}`,
+        thumbnail_url: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+        description,
+        is_featured: 0,
+        sort_order: 100,
+        is_active: 1,
+        published_at: published.slice(0, 10),
+        source: 'youtube-rss'
+      };
+    }).filter((v) => v.id !== 'yt-' && v.title);
+  } catch (_) {
+    return [];
+  }
+}
+
 async function handleContentRoutes(pathname, method, request, env, isAdmin) {
   const m = pathname.match(/^\/api\/(public|admin)\/(games|videos)(?:\/([^\/]+))?$/);
   if (!m) return null;
@@ -118,7 +172,24 @@ async function handleContentRoutes(pathname, method, request, env, isAdmin) {
   if (method === 'GET' && !id) {
     const where = scope === 'public' ? 'WHERE is_active = 1' : '';
     const { results } = await env.DB.prepare(`SELECT * FROM ${type.table} ${where} ORDER BY ${type.order}`).all();
-    return jsonResponse({ success: true, data: results || [] });
+    const manual = results || [];
+
+    if (scope === 'public' && key === 'videos') {
+      const ytRow = await env.DB.prepare("SELECT value FROM settings WHERE key = 'social_youtube'").first().catch(() => null);
+      const channelId = extractYoutubeChannelId(ytRow?.value);
+      const rssVideos = await fetchYoutubeRssVideos(channelId);
+      const seenIds = new Set(manual.map((v) => extractYoutubeVideoId(v.url)).filter(Boolean));
+      const merged = [
+        ...manual,
+        ...rssVideos.filter((v) => !seenIds.has(extractYoutubeVideoId(v.url)))
+      ];
+      if (merged.length > 0 && !merged.some((v) => Boolean(v.is_featured))) {
+        merged[0] = { ...merged[0], is_featured: 1 };
+      }
+      return jsonResponse({ success: true, data: merged });
+    }
+
+    return jsonResponse({ success: true, data: manual });
   }
   if (scope === 'public') return null;
 
