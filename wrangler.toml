@@ -20,6 +20,8 @@ invocation_logs = true
 # Cloudflare Workers / Pages Static Assets
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
 
 # Cloudflare D1 Veritabanı Bağlantısı (Dynamic SQL Engine)
 [[d1_databases]]

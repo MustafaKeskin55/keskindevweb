@@ -74,7 +74,7 @@ export default function HomePage() {
     try {
       await publicPost('/api/public/contact', form);
       setForm({ name: '', email: '', subject: '', message: '' });
-      setNotice({ type: 'ok', text: 'Mesajın ulaştı, en kısa sürede dönüş yaparım' });
+      setNotice({ type: 'ok', text: 'Mesajınız iletildi, en kısa sürede dönüş yapılacaktır' });
     } catch (err) {
       setNotice({ type: 'err', text: err.message || 'Mesaj gönderilemedi' });
     } finally {
@@ -93,14 +93,14 @@ export default function HomePage() {
             <div className="animate-rise">
               <p className="mb-5 inline-flex items-center gap-2 font-mono text-[12px] text-ink-2">
                 <span className="h-2 w-2 rounded-full bg-yt" aria-hidden="true" />
-                <span>Seyir Games · Kayseri</span>
+                <span>KeskinDev · Seyir Games</span>
               </p>
-              <h1 className="max-w-[13ch] text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[64px]">
-                {home.title || 'Oyun yapıyorum, videosunu çekiyorum'}
+              <h1 className="max-w-[14ch] text-[40px] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[64px]">
+                {home.title || 'Oyun, yazılım ve dijital ürün stüdyosu'}
               </h1>
               <p className="mt-5 max-w-[36rem] text-[18px] leading-[1.55] text-ink-2 sm:text-[19px]">
                 {home.subtitle ||
-                  'Ben Mustafa. Seyir Games stüdyosunda tarayıcıda oynanan oyunlar geliştiriyorum, yapım sürecini de YouTube kanalımda paylaşıyorum.'}
+                  'Seyir Games çatısında web ve mobil oyunlar, KeskinDev tarafında ise mobil uygulamalar, otomasyon sistemleri ve dijital içerikler geliştiriyoruz.'}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
@@ -108,13 +108,13 @@ export default function HomePage() {
                   className="sticker sticker-hover inline-flex h-12 items-center gap-2 rounded-[10px] border-2 border-ink bg-sun px-5 text-[16px] font-medium text-ink"
                 >
                   <Gamepad2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                  <span>{home.ctaText || 'Oyunlara bak'}</span>
+                  <span>{home.ctaText || 'Projeleri incele'}</span>
                 </a>
                 <a
-                  href="#videolar"
+                  href="#iletisim"
                   className="inline-flex h-12 items-center gap-2 rounded-[10px] border-2 border-ink bg-transparent px-5 text-[16px] font-medium text-ink transition-colors duration-150 hover:bg-paper-alt"
                 >
-                  <span>Videoları izle</span>
+                  <span>İletişime geç</span>
                 </a>
               </div>
             </div>
@@ -133,7 +133,7 @@ export default function HomePage() {
                 <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[36px]">
                   Oyunlar
                 </h2>
-                <p className="mt-2 text-ink-muted">Kurulum yok, tarayıcıda açılıyor. Telefonda da çalışır.</p>
+                <p className="mt-2 text-ink-muted">Seyir Games stüdyosunda geliştirilen web ve mobil oyunlar</p>
               </div>
               {genres.length > 2 && (
                 <div className="flex flex-wrap gap-2">
@@ -270,26 +270,26 @@ export default function HomePage() {
             </div>
 
             <div>
-              <p className="mb-3 font-mono text-[12px] text-[#aaa398]">Oyun stüdyosu</p>
+              <p className="mb-3 font-mono text-[12px] text-[#aaa398]">Oyun stüdyomuz</p>
               <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-paper md:text-[36px]">
                 {home.studioName || 'Seyir Games'}
               </h2>
               <p className="mt-4 max-w-[38rem] text-[18px] leading-[1.55] text-[#cfc8bc]">
                 {home.studioText ||
-                  'Seyir Games, çocukların ve ailelerin birlikte oynayabileceği kısa, renkli ve reklamı az web oyunları yapan küçük bir stüdyo. Oyunların çoğu telefonda ve bilgisayarda kurulum gerektirmeden açılıyor.'}
+                  'Seyir Games, KeskinDev bünyesinde çocuklar ve tüm oyuncular için hızlı, renkli ve her cihazdan erişilebilen web oyunları geliştiren oyun stüdyosudur.'}
               </p>
               <ul className="mt-10 grid gap-6 border-t border-paper/15 pt-6 sm:grid-cols-3">
                 <li className="flex flex-col gap-1">
-                  <span className="font-medium text-sun">Kısa oturumlar</span>
-                  <span className="text-[15px] text-[#aaa398]">Bir tur birkaç dakika sürer</span>
+                  <span className="font-medium text-sun">Web &amp; Mobil Oyunlar</span>
+                  <span className="text-[15px] text-[#aaa398]">Tarayıcıda anında açılan, akıcı oyun deneyimleri</span>
                 </li>
                 <li className="flex flex-col gap-1">
-                  <span className="font-medium text-sun">Her cihazda</span>
-                  <span className="text-[15px] text-[#aaa398]">Telefon, tablet, bilgisayar</span>
+                  <span className="font-medium text-sun">Yazılım &amp; Otomasyon</span>
+                  <span className="text-[15px] text-[#aaa398]">Mobil uygulamalar, SaaS ve kurumsal iş sistemleri</span>
                 </li>
                 <li className="flex flex-col gap-1">
-                  <span className="font-medium text-sun">Açık yapım</span>
-                  <span className="text-[15px] text-[#aaa398]">Her oyunun yapımı videoda</span>
+                  <span className="font-medium text-sun">Dijital İçerik</span>
+                  <span className="text-[15px] text-[#aaa398]">YouTube ve sosyal medyada aktif üretim ve paylaşım</span>
                 </li>
               </ul>
             </div>
@@ -304,7 +304,7 @@ export default function HomePage() {
                 <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[36px]">
                   Videolar
                 </h2>
-                <p className="mt-2 text-ink-muted">Oyunların nasıl yapıldığı, denemeler ve güncellemeler</p>
+                <p className="mt-2 text-ink-muted">YouTube kanalımızdan oyun geliştirme, yazılım ve dijital içerik videoları</p>
               </div>
               <a
                 href={youtubeUrl}
@@ -400,7 +400,7 @@ export default function HomePage() {
                 <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[36px]">
                   Uygulamalar
                 </h2>
-                <p className="mt-2 text-ink-muted">Oyunlardan önce yaptığım ve güncellediğim mobil uygulamalar</p>
+                <p className="mt-2 text-ink-muted">KeskinDev tarafından geliştirilen mobil uygulamalar ve otomasyon yazılımları</p>
               </div>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {apps.map((a) => {
@@ -486,10 +486,10 @@ export default function HomePage() {
           <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-6 lg:grid-cols-2 lg:gap-16">
             <div>
               <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[36px]">
-                Bir oyun fikrin mi var?
+                Projeniz veya iş birliği için ulaşın
               </h2>
               <p className="mt-4 max-w-[34rem] text-[18px] leading-[1.55] text-ink-2">
-                Oyun önerisi, iş birliği ya da sadece merhaba demek için yaz. Mesajlar doğrudan bana geliyor.
+                Oyun geliştirme, mobil yazılım, otomasyon sistemleri veya dijital içerik iş birlikleri için doğrudan mesaj gönderebilirsiniz.
               </p>
 
               <ul className="mt-8 grid gap-3 text-[15px]">

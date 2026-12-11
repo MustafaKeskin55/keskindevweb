@@ -518,11 +518,11 @@ export default {
               tiktok: map.social_tiktok || ''
             },
             home: {
-              title: map.home_title || 'Oyun yapıyorum, videosunu çekiyorum',
-              subtitle: map.home_subtitle || 'Ben Mustafa. Seyir Games stüdyosunda tarayıcıda oynanan oyunlar geliştiriyorum, yapım sürecini de YouTube kanalımda paylaşıyorum.',
-              ctaText: map.home_cta_text || 'Oyunlara bak',
+              title: map.home_title || 'Oyun, yazılım ve dijital ürün stüdyosu',
+              subtitle: map.home_subtitle || 'Seyir Games çatısında web ve mobil oyunlar, KeskinDev tarafında ise mobil uygulamalar, otomasyon sistemleri ve dijital içerikler geliştiriyoruz.',
+              ctaText: map.home_cta_text || 'Projeleri incele',
               studioName: map.studio_name || 'Seyir Games',
-              studioText: map.studio_text || 'Seyir Games, çocukların ve ailelerin birlikte oynayabileceği kısa, renkli ve reklamı az web oyunları yapan küçük bir stüdyo. Oyunların çoğu telefonda ve bilgisayarda kurulum gerektirmeden açılıyor.',
+              studioText: map.studio_text || 'Seyir Games, KeskinDev bünyesinde çocuklar ve tüm oyuncular için hızlı, renkli ve her cihazdan erişilebilen web oyunları geliştiren oyun stüdyosudur.',
               studioLogo: map.studio_logo_url || ''
             },
             geo: {
@@ -1104,9 +1104,13 @@ export default {
           const sMap = {};
           (results || []).forEach(r => { sMap[r.key] = r.value; });
 
-          const dynamicTitle = sMap.seo_title || 'KeskinDev | Modern Mobil, SaaS & Kurumsal Yazılım Teknolojileri';
-          const dynamicDesc = sMap.seo_description || 'KeskinDev; Mümin Pusulası, Site Yönetimi ve Ticko gibi mobil uygulamalar, SaaS ve kurumsal yazılımlar geliştiren teknoloji kuruluşu.';
-          const dynamicKeywords = sMap.seo_keywords || 'keskindev, keskin dev, mümin pusulası, mumin pusulasi, site yönetimi yazılımı, ticko biletleme, mobil uygulama geliştirme, kayseri yazılım, flutter türkiye, saas';
+          const defaultTitle = 'KeskinDev | Oyun, Yazılım ve Dijital Ürün Stüdyosu';
+          const defaultDesc = 'KeskinDev ve Seyir Games: web ve mobil oyunlar, yazılım, otomasyon sistemleri ve dijital içerik üretimi.';
+          const defaultKeywords = 'seyir games, web oyunları, çocuk oyunları, tarayıcı oyunu, keskindev, mustafa keskin, youtube';
+          const isLegacyTitle = (sMap.seo_title || '').includes('Modern Mobil');
+          const dynamicTitle = (!isLegacyTitle && sMap.seo_title) ? sMap.seo_title : defaultTitle;
+          const dynamicDesc = (!isLegacyTitle && sMap.seo_description) ? sMap.seo_description : defaultDesc;
+          const dynamicKeywords = (!isLegacyTitle && sMap.seo_keywords) ? sMap.seo_keywords : defaultKeywords;
           const dynamicGeoRegion = sMap.geo_region || 'TR-38';
           const dynamicGeoPlace = sMap.geo_placename || 'Kayseri, Türkiye';
           const dynamicLat = sMap.geo_latitude || '38.7205';

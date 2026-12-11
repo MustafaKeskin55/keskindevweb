@@ -311,15 +311,15 @@ export function SettingsTab({ settings, onReload, onToast }) {
     if (!settings) return;
     const raw = settings.raw || {};
     setForm({
-      home_title: raw.home_title || 'Oyun yapıyorum, videosunu çekiyorum',
+      home_title: raw.home_title || 'Oyun, yazılım ve dijital ürün stüdyosu',
       home_subtitle:
         raw.home_subtitle ||
-        'Ben Mustafa. Seyir Games stüdyosunda tarayıcıda oynanan oyunlar geliştiriyorum, yapım sürecini de YouTube kanalımda paylaşıyorum.',
-      home_cta_text: raw.home_cta_text || 'Oyunlara bak',
+        'Seyir Games çatısında web ve mobil oyunlar, KeskinDev tarafında ise mobil uygulamalar, otomasyon sistemleri ve dijital içerikler geliştiriyoruz.',
+      home_cta_text: raw.home_cta_text || 'Projeleri incele',
       studio_name: raw.studio_name || 'Seyir Games',
       studio_text:
         raw.studio_text ||
-        'Seyir Games, çocukların ve ailelerin birlikte oynayabileceği kısa, renkli ve reklamı az web oyunları yapan küçük bir stüdyo.',
+        'Seyir Games, KeskinDev bünyesinde çocuklar ve tüm oyuncular için hızlı, renkli ve her cihazdan erişilebilen web oyunları geliştiren oyun stüdyosudur.',
       studio_logo_url: raw.studio_logo_url || '',
       social_youtube: raw.social_youtube || 'https://www.youtube.com/channel/UCTYThv6r5xXn78DlCOGKjIg',
       social_instagram: raw.social_instagram || '',
@@ -331,7 +331,7 @@ export function SettingsTab({ settings, onReload, onToast }) {
       contact_email: raw.contact_email || 'iletisim@keskindev.com',
       contact_phone: raw.contact_phone || '',
       contact_address: raw.contact_address || 'Kayseri, Türkiye',
-      seo_title: raw.seo_title || 'KeskinDev | Seyir Games ve web oyunları',
+      seo_title: raw.seo_title || 'KeskinDev | Oyun, Yazılım ve Dijital Ürün Stüdyosu',
       seo_description: raw.seo_description || '',
       seo_keywords: raw.seo_keywords || '',
       footer_copyright: raw.footer_copyright || '© 2026 KeskinDev',
