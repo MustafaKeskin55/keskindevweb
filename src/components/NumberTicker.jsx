@@ -1,45 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export default function NumberTicker({ value, suffix = '' }) {
-  const ref = useRef(null);
+  const target = Number(value) || 0;
   const [display, setDisplay] = useState(0);
+  const currentRef = useRef(0);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const target = Number(value) || 0;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      currentRef.current = target;
       setDisplay(target);
       return;
     }
 
-    let raf = 0;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        const start = performance.now();
-        const duration = 700;
-        const tick = (now) => {
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          setDisplay(Math.round(target * eased));
-          if (t < 1) raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-      },
-      { threshold: 0.2 }
-    );
+    const from = currentRef.current;
+    if (from === target) return;
 
-    io.observe(el);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
+    let raf = 0;
+    const start = performance.now();
+    const duration = 650;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = Math.round(from + (target - from) * eased);
+      currentRef.current = next;
+      setDisplay(next);
+      if (t < 1) raf = requestAnimationFrame(tick);
     };
-  }, [value]);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
 
   return (
-    <span ref={ref} className="tabular-nums">
+    <span className="tabular-nums">
       {display}
       {suffix}
     </span>

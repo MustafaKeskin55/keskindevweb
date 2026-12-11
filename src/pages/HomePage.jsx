@@ -38,18 +38,27 @@ export default function HomePage() {
   const [games, setGames] = useState(null);
   const [videos, setVideos] = useState(null);
   const [apps, setApps] = useState(null);
+  const [websites, setWebsites] = useState(null);
   const [blogs, setBlogs] = useState(null);
 
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState({ type: '', text: '' });
-  const [activeSiteIdx, setActiveSiteIdx] = useState(0);
+  const [activeHeroCard, setActiveHeroCard] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (heroPaused) return;
+    const id = setInterval(() => setActiveHeroCard((c) => (c + 1) % 3), 3500);
+    return () => clearInterval(id);
+  }, [heroPaused]);
 
   useEffect(() => {
     publicGet('/api/public/settings').then((d) => d && setSettings(d));
     publicGet('/api/public/games').then((d) => setGames(d || []));
     publicGet('/api/public/videos').then((d) => setVideos(d || []));
     publicGet('/api/public/apps').then((d) => setApps(d || []));
+    publicGet('/api/public/websites').then((d) => setWebsites(d || []));
     publicGet('/api/public/blogs').then((d) => setBlogs(d || []));
   }, []);
 
@@ -109,14 +118,15 @@ export default function HomePage() {
     }
   }
 
-  const indexStrip = [
-    { num: 2, suffix: '+', label: 'Oyun Projesi', note: 'Ada Medeniyeti · Masalya', to: '/oyunlar' },
-    { num: mergedApps.length, suffix: '', label: 'Mobil Uygulama', note: 'TİCKO · Mümin Pusulası', to: '/uygulamalar' },
-    { num: WEB_SITES.length, suffix: '', label: 'Canlı Web Sistemi', note: 'Cloudflare kenar ağı', to: '/web-siteleri' },
-    { num: 100, suffix: '%', label: 'Kendi Altyapımız', note: 'Seyir Games & KeskinDev', to: '/blog' }
-  ];
+  const liveWebCount = websites && websites.length > 0 ? websites.length : WEB_SITES.length;
+  const liveContentCount = (videos?.length || 0) + (blogs?.length || 0);
 
-  const activeSite = WEB_SITES[activeSiteIdx] || WEB_SITES[0];
+  const indexStrip = [
+    { num: games?.length || 0, suffix: '', label: 'Oyun Projesi', note: 'Seyir Games', to: '/oyunlar' },
+    { num: mergedApps.length, suffix: '', label: 'Mobil Uygulama', note: 'Aktif ürünler', to: '/uygulamalar' },
+    { num: liveWebCount, suffix: '', label: 'Canlı Web Sistemi', note: 'Yayındaki siteler', to: '/web-siteleri' },
+    { num: liveContentCount, suffix: '', label: 'Video & Blog', note: 'YouTube ve yazılar', to: '/blog' }
+  ];
 
   const featuredVideo = videos && videos.length > 0 ? videos[0] : null;
   const featuredYtId = featuredVideo ? ytId(featuredVideo.url) : '';
@@ -139,8 +149,11 @@ export default function HomePage() {
           <div className="relative mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-between px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:min-h-[620px]">
             <div className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
               <div className="max-w-[38rem] animate-rise">
-                <p className="inline-flex items-center gap-2 font-mono text-[12px] text-white/70">
-                  <span className="h-2 w-2 rounded-full bg-[#e85d2a]" aria-hidden="true" />
+                <p className="inline-flex items-center gap-2.5 font-mono text-[12px] text-white/75">
+                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e85d2a] opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#e85d2a]" />
+                  </span>
                   <span>{sec.hero.eyebrow}</span>
                 </p>
 
@@ -169,47 +182,89 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* 3 Balanced Discipline Cards: Mobil, Web/Otomasyon, Oyun */}
-              <div className="animate-rise hidden gap-3 sm:grid sm:grid-cols-3 lg:justify-self-end" style={{ animationDelay: '90ms' }}>
+              {/* 3 Rich Live Discipline Cards: Mobil, Web/Otomasyon, Oyun */}
+              <div
+                onMouseEnter={() => setHeroPaused(true)}
+                onMouseLeave={() => setHeroPaused(false)}
+                className="animate-rise hidden gap-3.5 sm:grid sm:grid-cols-3 lg:justify-self-end"
+                style={{ animationDelay: '90ms' }}
+              >
                 <Link
                   to="/proje/ticko"
-                  className="group flex flex-col justify-between rounded-xl border border-white/15 bg-[#16181d] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1.5 hover:border-[#e85d2a]/80"
+                  onMouseEnter={() => setActiveHeroCard(0)}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#141720]/90 backdrop-blur-md transition-all duration-300 ${
+                    activeHeroCard === 0
+                      ? '-translate-y-2 border-blue-500/70 shadow-[0_14px_34px_rgba(37,99,235,0.22)]'
+                      : 'border-white/15 hover:-translate-y-1.5 hover:border-white/30'
+                  }`}
                 >
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Mobil
-                  </span>
-                  <div className="mt-8">
-                    <div className="text-[15px] font-medium text-white group-hover:text-[#e85d2a]">TİCKO</div>
-                    <div className="mt-1 text-[12px] leading-snug text-white/60">Co-Focus odaları, notlar &amp; alarmlar</div>
+                  <div className="flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#0b1120] p-3">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-blue-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+                      Mobil
+                    </span>
+                    <div>
+                      <div className="font-mono text-[20px] font-semibold tabular-nums text-white">25:00</div>
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div className="h-full w-2/3 rounded-full bg-blue-500" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[14px] font-medium text-white group-hover:text-blue-300">TİCKO</div>
+                    <div className="mt-0.5 text-[11px] leading-snug text-white/60">Co-Focus &amp; odaklanma</div>
                   </div>
                 </Link>
 
                 <Link
                   to="/web-siteleri"
-                  className="group flex flex-col justify-between rounded-xl border border-white/15 bg-[#16181d] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1.5 hover:border-[#e85d2a]/80"
+                  onMouseEnter={() => setActiveHeroCard(1)}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#141720]/90 backdrop-blur-md transition-all duration-300 ${
+                    activeHeroCard === 1
+                      ? '-translate-y-2 border-emerald-500/70 shadow-[0_14px_34px_rgba(16,185,129,0.2)]'
+                      : 'border-white/15 hover:-translate-y-1.5 hover:border-white/30'
+                  }`}
                 >
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Web &amp; SaaS
-                  </span>
-                  <div className="mt-8">
-                    <div className="text-[15px] font-medium text-white group-hover:text-[#e85d2a]">Site Yönetimi &amp; Stokbi</div>
-                    <div className="mt-1 text-[12px] leading-snug text-white/60">Bulut otomasyon ve canlı portallar</div>
+                  <div className="flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-[#06281e] via-[#0b3b2c] to-[#0e1514] p-3">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      Web &amp; SaaS
+                    </span>
+                    <div className="flex h-10 items-end gap-1.5">
+                      <span className="w-1/4 rounded-t bg-emerald-400/40" style={{ height: '45%' }} />
+                      <span className="w-1/4 rounded-t bg-emerald-400/65" style={{ height: '70%' }} />
+                      <span className="w-1/4 rounded-t bg-emerald-400/85" style={{ height: '55%' }} />
+                      <span className="w-1/4 rounded-t bg-emerald-400" style={{ height: '95%' }} />
+                    </div>
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[14px] font-medium text-white group-hover:text-emerald-300">Web &amp; Stokbi</div>
+                    <div className="mt-0.5 text-[11px] leading-snug text-white/60">5 canlı bulut sistemi</div>
                   </div>
                 </Link>
 
                 <Link
                   to="/oyun/ada-medeniyeti"
-                  className="group flex flex-col justify-between rounded-xl border border-white/15 bg-[#16181d] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1.5 hover:border-[#e85d2a]/80"
+                  onMouseEnter={() => setActiveHeroCard(2)}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#141720]/90 backdrop-blur-md transition-all duration-300 ${
+                    activeHeroCard === 2
+                      ? '-translate-y-2 border-[#e85d2a]/80 shadow-[0_14px_34px_rgba(232,93,42,0.22)]'
+                      : 'border-white/15 hover:-translate-y-1.5 hover:border-white/30'
+                  }`}
                 >
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#e85d2a]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#e85d2a]" />
-                    Seyir Games
-                  </span>
-                  <div className="mt-8">
-                    <div className="text-[15px] font-medium text-white group-hover:text-[#e85d2a]">Ada Medeniyeti</div>
-                    <div className="mt-1 text-[12px] leading-snug text-white/60">Web ve mobil oyun stüdyosu</div>
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#181a1f]">
+                    <img
+                      src="/assets/cover-ada.jpg"
+                      alt="Ada Medeniyeti"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] text-[#e85d2a]">
+                      Seyir Games
+                    </span>
+                  </div>
+                  <div className="p-3.5">
+                    <div className="text-[14px] font-medium text-white group-hover:text-[#e85d2a]">Ada Medeniyeti</div>
+                    <div className="mt-0.5 text-[11px] leading-snug text-white/60">Web &amp; mobil oyunlar</div>
                   </div>
                 </Link>
               </div>
