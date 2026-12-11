@@ -29,33 +29,33 @@ export default function GamesPage() {
   }, [games, filter]);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar youtubeUrl={settings?.social?.youtube} />
 
-      <section className="border-b border-slate-200/80 bg-slate-50 py-14 md:py-20">
-        <div className="mx-auto max-w-[1200px] px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-[12px] text-slate-600">
-            <Gamepad2 className="h-3.5 w-3.5 text-blue-600" strokeWidth={1.75} />
+      <section className="border-b border-white/10 bg-[#0b1120] py-14 text-white md:py-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[12px] text-slate-300">
+            <Gamepad2 className="h-3.5 w-3.5 text-blue-400" strokeWidth={1.75} />
             <span>Seyir Games</span>
           </div>
-          <h1 className="mt-4 text-[36px] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 md:text-[52px]">
+          <h1 className="mt-4 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-white sm:text-[44px] md:text-[52px]">
             Web ve Mobil Oyunlar
           </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-slate-300 sm:text-[17px]">
             Seyir Games çatısında geliştirdiğimiz tarayıcıda anında oynanan web oyunları ve çocuklar için eğitici mobil oyun dünyası.
           </p>
 
           {filters.length > 1 && (
-            <div className="mt-8 flex flex-wrap gap-2">
+            <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
               {filters.map((f) => (
                 <button
                   key={f}
                   type="button"
                   onClick={() => setFilter(f)}
-                  className={`h-9 cursor-pointer rounded-lg border px-4 text-[14px] font-medium transition-colors ${
+                  className={`h-9 shrink-0 cursor-pointer rounded-lg border px-4 text-[14px] font-medium transition-colors ${
                     filter === f
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                      ? 'border-blue-500 bg-blue-600 text-white'
+                      : 'border-white/15 bg-white/[0.05] text-slate-300 hover:border-white/30 hover:text-white'
                   }`}
                 >
                   {f}

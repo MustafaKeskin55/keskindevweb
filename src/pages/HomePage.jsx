@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import Reveal from '../components/Reveal';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
 import { MOBILE_APPS, WEB_SITES } from '../lib/projects';
 
@@ -133,36 +134,36 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
       <Navbar youtubeUrl={youtubeUrl} />
 
       <main>
-        {/* Hero */}
-        <section className="border-b border-slate-200/80 bg-slate-50/70 py-16 md:py-24">
-          <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+        {/* High-contrast Dark Hero */}
+        <section className="border-b border-white/10 bg-[#0b1120] py-14 text-white sm:py-20 lg:py-24">
+          <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
             <div className="animate-rise">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1 font-mono text-[12px] text-slate-600 shadow-2xs">
-                <span className="h-2 w-2 rounded-full bg-blue-600" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 font-mono text-[12px] text-slate-300">
+                <span className="h-2 w-2 rounded-full bg-blue-400" aria-hidden="true" />
                 <span>KeskinDev · Seyir Games</span>
               </div>
-              <h1 className="mt-5 text-[40px] font-semibold leading-[1.06] tracking-[-0.03em] text-slate-900 sm:text-[52px] lg:text-[60px]">
+              <h1 className="mt-5 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-[48px] lg:text-[60px]">
                 {home.title || 'Oyun, yazılım ve dijital ürün stüdyosu'}
               </h1>
-              <p className="mt-5 max-w-[36rem] text-[18px] leading-[1.6] text-slate-600">
+              <p className="mt-5 max-w-[36rem] text-[16px] leading-[1.6] text-slate-300 sm:text-[18px]">
                 {home.subtitle ||
                   'Seyir Games çatısında web ve mobil oyunlar, KeskinDev tarafında ise mobil uygulamalar, otomasyon sistemleri ve dijital içerikler geliştiriyoruz.'}
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   to="/oyunlar"
-                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-[15px] font-medium text-white shadow-xs transition-colors hover:bg-blue-700"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-[15px] font-medium text-white transition-colors hover:bg-blue-500 sm:w-auto"
                 >
                   <Gamepad2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   <span>Oyunları keşfet</span>
                 </Link>
                 <Link
                   to="/uygulamalar"
-                  className="inline-flex h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-[15px] font-medium text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-6 text-[15px] font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
                 >
                   <span>Mobil Uygulamalar</span>
                 </Link>
@@ -170,29 +171,29 @@ export default function HomePage() {
             </div>
 
             {/* Right: 4-pillar Studio Hub */}
-            <div className="animate-rise grid gap-4 sm:grid-cols-2" style={{ animationDelay: '60ms' }}>
+            <div className="animate-rise grid gap-3.5 sm:grid-cols-2 sm:gap-4" style={{ animationDelay: '80ms' }}>
               {pillars.map(({ title, desc, to, count, Icon }) => (
                 <Link
                   key={title}
                   to={to}
-                  className="sticker-hover group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-blue-400/50 hover:bg-white/[0.08]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-blue-400 transition-colors group-hover:bg-blue-600 group-hover:text-white">
                       <Icon className="h-5 w-5" strokeWidth={1.75} />
                     </span>
-                    <span className="font-mono text-[12px] font-medium tabular-nums text-slate-500">
+                    <span className="font-mono text-[12px] font-medium tabular-nums text-slate-400">
                       {count}
                     </span>
                   </div>
                   <div className="mt-5">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-[17px] font-semibold text-slate-900 group-hover:text-blue-600">
+                      <h2 className="text-[17px] font-semibold text-white group-hover:text-blue-300">
                         {title}
                       </h2>
-                      <ArrowUpRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-600" strokeWidth={1.75} />
+                      <ArrowUpRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-300" strokeWidth={1.75} />
                     </div>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-slate-600">{desc}</p>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-slate-400">{desc}</p>
                   </div>
                 </Link>
               ))}
@@ -201,24 +202,26 @@ export default function HomePage() {
         </section>
 
         {/* Games Preview */}
-        <section className="py-16 md:py-24">
-          <div className="mx-auto max-w-[1200px] px-6">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[12px] font-medium text-blue-600">SEYİR GAMES</p>
-                <h2 className="mt-1.5 text-[30px] font-semibold tracking-tight md:text-[36px]">
-                  Oyunlarımız
-                </h2>
-                <p className="mt-2 text-slate-600">Web oyunları ve Seyir Games mobil oyun projeleri</p>
+        <section className="py-14 sm:py-16 md:py-24">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            <Reveal>
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[12px] font-medium text-blue-600">SEYİR GAMES</p>
+                  <h2 className="mt-1.5 text-[28px] font-semibold tracking-tight sm:text-[32px] md:text-[36px]">
+                    Oyunlarımız
+                  </h2>
+                  <p className="mt-2 text-slate-600">Web oyunları ve Seyir Games mobil oyun projeleri</p>
+                </div>
+                <Link
+                  to="/oyunlar"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600 hover:text-blue-700"
+                >
+                  <span>Tüm oyunlar</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
               </div>
-              <Link
-                to="/oyunlar"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600 hover:text-blue-700"
-              >
-                <span>Tüm oyunlar</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-              </Link>
-            </div>
+            </Reveal>
 
             {games === null ? (
               <p className="text-slate-500">Yükleniyor</p>
@@ -386,43 +389,45 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Videos */}
-        <section className="border-t border-slate-200/80 bg-slate-50 py-16 md:py-24">
-          <div className="mx-auto max-w-[1200px] px-6">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[12px] font-medium text-red-600">YOUTUBE &amp; MEDYA</p>
-                <h2 className="mt-1.5 text-[30px] font-semibold tracking-tight md:text-[36px]">
-                  Son Videolar
-                </h2>
-                <p className="mt-2 text-slate-600">Oyun geliştirme, yazılım ve dijital içerik paylaşımlarımız</p>
-              </div>
-              <a
-                href={youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-slate-900 hover:text-blue-600"
-              >
-                <span>YouTube kanalı</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-              </a>
-            </div>
-
-            {videos === null ? (
-              <p className="text-slate-500">Yükleniyor</p>
-            ) : videos.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
+        {/* Videos — Dark Contrast Band */}
+        <section className="border-y border-white/10 bg-[#0f172a] py-14 text-white sm:py-16 md:py-24">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            <Reveal>
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h3 className="text-[20px] font-semibold">YouTube kanalımızda yayındayız</h3>
-                  <p className="mt-1 text-slate-600">Yeni oyun geliştirme ve yazılım videoları için kanalı takip edebilirsiniz</p>
+                  <p className="font-mono text-[12px] font-medium text-red-400">YOUTUBE &amp; MEDYA</p>
+                  <h2 className="mt-1.5 text-[28px] font-semibold tracking-tight text-white sm:text-[32px] md:text-[36px]">
+                    Son Videolar
+                  </h2>
+                  <p className="mt-2 text-slate-400">Oyun geliştirme, yazılım ve dijital içerik paylaşımlarımız</p>
                 </div>
                 <a
                   href={youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-slate-900 px-5 text-[14px] font-medium text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-400 hover:text-blue-300"
                 >
-                  <Play className="h-4 w-4 fill-red-500 text-red-500" strokeWidth={1.75} />
+                  <span>YouTube kanalı</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </a>
+              </div>
+            </Reveal>
+
+            {videos === null ? (
+              <p className="text-slate-400">Yükleniyor</p>
+            ) : videos.length === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.04] p-7 sm:p-8">
+                <div>
+                  <h3 className="text-[20px] font-semibold text-white">YouTube kanalımızda yayındayız</h3>
+                  <p className="mt-1 text-slate-400">Yeni oyun geliştirme ve yazılım videoları için kanalı takip edebilirsiniz</p>
+                </div>
+                <a
+                  href={youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-[14px] font-medium text-white hover:bg-blue-500"
+                >
+                  <Play className="h-4 w-4 fill-white text-white" strokeWidth={1.75} />
                   <span>Kanala git</span>
                 </a>
               </div>
@@ -437,15 +442,15 @@ export default function HomePage() {
                     return (
                       <div key={v.id} className="flex flex-col gap-3 md:col-span-2 lg:row-span-2">
                         <iframe
-                          className="aspect-video w-full rounded-2xl border border-slate-200 bg-slate-900"
+                          className="aspect-video w-full rounded-2xl border border-white/10 bg-black"
                           src={`https://www.youtube-nocookie.com/embed/${id}`}
                           title={v.title}
                           loading="lazy"
                           allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
                         />
-                        <h3 className="text-[20px] font-semibold leading-snug">{v.title}</h3>
-                        {v.description && <p className="text-[14px] text-slate-600">{v.description}</p>}
+                        <h3 className="text-[20px] font-semibold leading-snug text-white">{v.title}</h3>
+                        {v.description && <p className="text-[14px] text-slate-400">{v.description}</p>}
                       </div>
                     );
                   }
@@ -458,7 +463,7 @@ export default function HomePage() {
                       rel="noopener noreferrer"
                       className="group flex flex-col gap-2.5"
                     >
-                      <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
+                      <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-slate-800">
                         {thumb && (
                           <img
                             src={thumb}
@@ -467,12 +472,12 @@ export default function HomePage() {
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         )}
-                        <span className="absolute bottom-2.5 left-2.5 grid h-8 w-10 place-items-center rounded-lg bg-slate-900/90 text-white">
+                        <span className="absolute bottom-2.5 left-2.5 grid h-8 w-10 place-items-center rounded-lg bg-slate-950/90 text-white">
                           <Play className="h-3.5 w-3.5 fill-red-500 text-red-500" strokeWidth={1.75} />
                         </span>
                       </div>
-                      <h3 className="text-[16px] font-semibold leading-snug group-hover:text-blue-600">{v.title}</h3>
-                      <span className="font-mono text-[12px] text-slate-500">
+                      <h3 className="text-[16px] font-semibold leading-snug text-white group-hover:text-blue-300">{v.title}</h3>
+                      <span className="font-mono text-[12px] text-slate-400">
                         {[v.platform, v.published_at].filter(Boolean).join(' · ')}
                       </span>
                     </a>
