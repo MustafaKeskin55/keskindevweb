@@ -18,6 +18,7 @@ import Reveal from '../components/Reveal';
 import GameCard from '../components/GameCard';
 import NumberTicker from '../components/NumberTicker';
 import WebsitesGrid from '../components/WebsitesGrid';
+import HeroGlobe from '../components/HeroGlobe';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
 import { MOBILE_APPS, WEB_SITES } from '../lib/projects';
 
@@ -128,6 +129,7 @@ export default function HomePage() {
             backgroundSize: '28px 28px'
           }}
         >
+          <HeroGlobe />
           <div className="relative mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-between px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:min-h-[620px]">
             <div className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
               <div className="max-w-[38rem] animate-rise">
@@ -511,7 +513,7 @@ export default function HomePage() {
                 {blogs.slice(0, 3).map((p, idx) => (
                   <Link
                     key={p.id}
-                    to={`/blog#${encodeURIComponent(p.slug)}`}
+                    to={`/blog/${encodeURIComponent(p.slug)}`}
                     className={`group flex flex-col gap-2.5 py-6 ${
                       idx > 0 ? 'border-t border-black/[0.08] md:border-l md:border-t-0 md:pl-7' : ''
                     } ${idx < 2 ? 'md:pr-7' : ''}`}
