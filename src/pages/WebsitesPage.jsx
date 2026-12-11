@@ -1,0 +1,74 @@
+import React, { useEffect, useState } from 'react';
+import { ExternalLink, Globe } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import { publicGet } from '../lib/api';
+import { WEB_SITES } from '../lib/projects';
+
+export default function WebsitesPage() {
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    publicGet('/api/public/settings').then((d) => d && setSettings(d));
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <Navbar youtubeUrl={settings?.social?.youtube} />
+
+      <section className="border-b border-slate-200/80 bg-slate-50 py-14 md:py-20">
+        <div className="mx-auto max-w-[1200px] px-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-[12px] text-slate-600">
+            <Globe className="h-3.5 w-3.5 text-blue-600" strokeWidth={1.75} />
+            <span>Canlı Platformlar</span>
+          </div>
+          <h1 className="mt-4 text-[36px] font-semibold leading-[1.1] tracking-[-0.025em] text-slate-900 md:text-[52px]">
+            Web Sitelerimiz
+          </h1>
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-600">
+            Cloudflare kenar ağı ve modern web teknolojileriyle geliştirdiğimiz, aktif olarak yayında olan web platformları ve SaaS sistemleri.
+          </p>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-[1200px] px-6 py-14 md:py-20">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {WEB_SITES.map((site) => (
+            <a
+              key={site.id}
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sticker-hover group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+            >
+              {/* Clean browser bar */}
+              <div className="flex items-center gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="ml-2 truncate font-mono text-[11px] text-slate-500">{site.domain}</span>
+              </div>
+
+              <div className="flex flex-1 flex-col gap-3 p-6">
+                <span className="self-start rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                  {site.category}
+                </span>
+                <h2 className="text-[20px] font-semibold tracking-tight text-slate-900 group-hover:text-blue-600">
+                  {site.name}
+                </h2>
+                <p className="text-[15px] leading-relaxed text-slate-600">{site.description}</p>
+                <div className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[14px] font-medium text-blue-600">
+                  <span>Siteyi ziyaret et</span>
+                  <ExternalLink className="h-4 w-4" strokeWidth={1.75} />
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </main>
+
+      <Footer copyright={settings?.footer?.copyright} />
+    </div>
+  );
+}

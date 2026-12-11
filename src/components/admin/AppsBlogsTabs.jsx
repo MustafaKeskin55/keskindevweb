@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { adminFetch } from '../../lib/api';
-import { DangerBtn, Field, GhostBtn, Modal, PrimaryBtn, StatusDot, inputCls, textareaCls } from './AdminShared';
+import { DangerBtn, Field, GhostBtn, PrimaryBtn, StatusDot, inputCls, textareaCls } from './AdminShared';
 import { CoverUploader, GalleryUploader } from './ImageUploader';
 
 const EMPTY_APP = {
@@ -305,17 +305,15 @@ const EMPTY_BLOG = {
 };
 
 export function BlogsTab({ blogs, onReload, onToast }) {
-  const [modalOpen, setModalOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_BLOG);
-  const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const openNew = () => {
     setEditingId(null);
     setForm(EMPTY_BLOG);
-    setPreview(false);
-    setModalOpen(true);
+    setEditorOpen(true);
   };
 
   const openEdit = (b) => {
@@ -331,8 +329,11 @@ export function BlogsTab({ blogs, onReload, onToast }) {
       content: b.content || '',
       featured: Boolean(b.featured)
     });
-    setPreview(false);
-    setModalOpen(true);
+    setEditorOpen(true);
+  };
+
+  const insertSnippet = (snippet) => {
+    setForm((f) => ({ ...f, content: (f.content ? f.content + '\n' : '') + snippet }));
   };
 
   const handleSave = async (e) => {
@@ -341,7 +342,7 @@ export function BlogsTab({ blogs, onReload, onToast }) {
     try {
       const path = editingId ? `/api/admin/blogs/${editingId}` : '/api/admin/blogs';
       await adminFetch(path, { method: editingId ? 'PUT' : 'POST', body: form });
-      setModalOpen(false);
+      setEditorOpen(false);
       onToast(editingId ? 'Yazı güncellendi' : 'Yazı yayınlandı');
       onReload();
     } catch (err) {
@@ -361,6 +362,105 @@ export function BlogsTab({ blogs, onReload, onToast }) {
       onToast(err.message, 'err');
     }
   };
+
+  if (editorOpen) {
+    return (
+      <form onSubmit={handleSave} className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+          <div className="flex items-center gap-3">
+            <GhostBtn type="button" onClick={() => setEditorOpen(false)}>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+              <span>Listeye dön</span>
+            </GhostBtn>
+            <div>
+              <h2 className="text-[20px] font-medium text-dash-text">
+                {editingId ? 'Blog yazısını düzenle' : 'Yeni blog yazısı'}
+              </h2>
+              <p className="font-mono text-[12px] text-dash-muted">/blog#{form.slug || 'otomatik'}</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <GhostBtn type="button" onClick={() => setEditorOpen(false)}>Vazgeç</GhostBtn>
+            <PrimaryBtn type="submit" disabled={saving}>{saving ? 'Kaydediliyor' : 'Kaydet ve yayınla'}</PrimaryBtn>
+          </div>
+        </div>
+
+        <section className="space-y-4 rounded-xl border border-white/[0.08] bg-dash-card p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Başlık *">
+              <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} />
+            </Field>
+            <Field label="Kategori *">
+              <input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls} />
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Field label="Slug">
+              <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={`${inputCls} font-mono`} />
+            </Field>
+            <Field label="Yazar">
+              <input value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} className={inputCls} />
+            </Field>
+            <Field label="Okuma süresi">
+              <input value={form.readTime} onChange={(e) => setForm({ ...form, readTime: e.target.value })} className={inputCls} />
+            </Field>
+            <Field label="Etiketler (virgülle)">
+              <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} className={inputCls} />
+            </Field>
+          </div>
+          <Field label="Özet (kartlarda görünür)">
+            <textarea rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={textareaCls} />
+          </Field>
+        </section>
+
+        <section className="rounded-xl border border-white/[0.08] bg-dash-card p-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[14px] font-medium text-dash-text">İçerik editörü ve canlı önizleme</span>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'H2', code: '## Alt Başlık' },
+                { label: 'H3', code: '### Bölüm' },
+                { label: 'Kalın', code: '**kalın metin**' },
+                { label: 'Liste', code: '- Madde 1\n- Madde 2' },
+                { label: 'Kod', code: '`kod`' }
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={() => insertSnippet(btn.code)}
+                  className="h-7 cursor-pointer rounded-md border border-white/10 bg-dash-raised px-2.5 font-mono text-[11px] text-dash-text-2 hover:border-sun hover:text-dash-text"
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <textarea
+              required
+              rows={16}
+              value={form.content}
+              onChange={(e) => setForm({ ...form, content: e.target.value })}
+              placeholder="Markdown formatında yazınızı buraya girin..."
+              className={`${textareaCls} font-mono text-[13px] leading-relaxed`}
+            />
+            <div className="max-h-[420px] overflow-y-auto rounded-lg border border-white/[0.08] bg-dash-deep p-5 text-[14px] leading-relaxed text-dash-text-2">
+              <div className="mb-3 border-b border-white/[0.06] pb-2 font-mono text-[11px] text-dash-muted">Canlı önizleme</div>
+              {(form.content || '').split(/\n\n+/).map((block, i) => {
+                const b = block.trim();
+                if (!b) return null;
+                if (b.startsWith('### ')) return <h4 key={i} className="mt-4 text-[16px] font-medium text-dash-text">{b.slice(4)}</h4>;
+                if (b.startsWith('## ')) return <h3 key={i} className="mt-5 text-[18px] font-medium text-dash-text">{b.slice(3)}</h3>;
+                if (b.startsWith('# ')) return <h2 key={i} className="mt-5 text-[20px] font-medium text-dash-text">{b.slice(2)}</h2>;
+                return <p key={i} className="my-2.5 whitespace-pre-wrap">{b}</p>;
+              })}
+            </div>
+          </div>
+        </section>
+      </form>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -390,7 +490,7 @@ export function BlogsTab({ blogs, onReload, onToast }) {
               <tr key={b.id} className="hover:bg-dash-raised/50">
                 <td className="px-4 py-3">
                   <div className="font-medium text-dash-text">{b.title}</div>
-                  <div className="font-mono text-[11px] text-dash-muted">/{b.slug}</div>
+                  <div className="font-mono text-[11px] text-dash-muted">/blog#{b.slug}</div>
                 </td>
                 <td className="px-4 py-3 text-dash-text-2">{b.category}</td>
                 <td className="px-4 py-3 font-mono text-[12px] text-dash-muted">{b.date}</td>
@@ -410,62 +510,6 @@ export function BlogsTab({ blogs, onReload, onToast }) {
           </tbody>
         </table>
       </div>
-
-      <Modal open={modalOpen} title={editingId ? 'Yazıyı düzenle' : 'Yeni blog yazısı'} onClose={() => setModalOpen(false)}>
-        <form onSubmit={handleSave} className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Başlık *">
-              <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Kategori *">
-              <input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Slug">
-              <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Okuma süresi">
-              <input value={form.readTime} onChange={(e) => setForm({ ...form, readTime: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Etiketler (virgülle)">
-              <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <Field label="Özet">
-            <textarea rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={textareaCls} />
-          </Field>
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[13px] text-dash-text-2">İçerik (Markdown) *</span>
-              <button
-                type="button"
-                onClick={() => setPreview((v) => !v)}
-                className="cursor-pointer font-mono text-[12px] text-sun hover:underline"
-              >
-                {preview ? 'Düzenlemeye dön' : 'Önizle'}
-              </button>
-            </div>
-            {preview ? (
-              <div className="min-h-[160px] whitespace-pre-wrap rounded-lg border border-white/10 bg-dash-deep p-4 text-[14px] leading-relaxed text-dash-text-2">
-                {form.content || 'İçerik boş'}
-              </div>
-            ) : (
-              <textarea
-                required
-                rows={7}
-                value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
-                className={textareaCls}
-              />
-            )}
-          </div>
-          <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-4">
-            <GhostBtn type="button" onClick={() => setModalOpen(false)}>Vazgeç</GhostBtn>
-            <PrimaryBtn type="submit" disabled={saving}>{saving ? 'Kaydediliyor' : 'Yayınla'}</PrimaryBtn>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }

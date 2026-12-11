@@ -96,11 +96,11 @@ export default function DetailPage({ kind }) {
 
       <main className="mx-auto max-w-[1120px] px-6 py-10 md:py-16">
         <Link
-          to={isGame ? '/#oyunlar' : '/#uygulamalar'}
-          className="mb-8 inline-flex items-center gap-2 text-[14px] text-ink-2 hover:text-ink"
+          to={isGame ? '/oyunlar' : '/uygulamalar'}
+          className="mb-8 inline-flex items-center gap-2 text-[14px] font-medium text-slate-600 hover:text-blue-600"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-          <span>{isGame ? 'Tüm oyunlara dön' : 'Tüm projelere dön'}</span>
+          <span>{isGame ? 'Tüm oyunlara dön' : 'Tüm uygulamalara dön'}</span>
         </Link>
 
         {/* Hero */}
@@ -123,7 +123,7 @@ export default function DetailPage({ kind }) {
                   href={playUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="sticker sticker-hover inline-flex h-12 items-center gap-2 rounded-[10px] border-2 border-ink bg-sun px-5 text-[16px] font-medium text-ink"
+                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-5 text-[15px] font-medium text-white shadow-xs transition-colors hover:bg-blue-700"
                 >
                   {isGame ? <Gamepad2 className="h-[18px] w-[18px]" strokeWidth={1.75} /> : <Globe className="h-[18px] w-[18px]" strokeWidth={1.75} />}
                   <span>{isGame ? 'Hemen oyna' : 'Web sitesini aç'}</span>
@@ -166,8 +166,8 @@ export default function DetailPage({ kind }) {
           </div>
 
           <div
-            className="sticker overflow-hidden rounded-2xl border-2 border-ink"
-            style={{ backgroundColor: coverUrl ? '#1f1b16' : coverColor }}
+            className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm"
+            style={{ backgroundColor: coverUrl ? '#0f172a' : coverColor }}
           >
             <div className="aspect-[16/10] w-full">
               {coverUrl ? (

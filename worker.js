@@ -109,19 +109,14 @@ async function ensureSchema(env) {
   if ((countRow?.c || 0) === 0) {
     await env.DB.batch([
       env.DB.prepare(`INSERT OR IGNORE INTO games (id, slug, title, studio, genre, age_range, short_description, cover_color, play_url, status, is_featured, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
-        'game-ada-medeniyeti', 'ada-medeniyeti', 'Ada Medeniyeti', 'Seyir Games', 'Web Strateji', '7+',
+        'game-ada-medeniyeti', 'ada-medeniyeti', 'Ada Medeniyeti', 'Seyir Games', 'Web Oyunu', '7+',
         'Kendi adanı kur, kaynakları yönet ve medeniyetini büyüt. Kurulum gerektirmeden doğrudan tarayıcıda oynanır.',
         '#8bd17c', 'https://ada-medeniyeti.keskindev.online/', 'Yayında', 1, 1, 1
       ),
       env.DB.prepare(`INSERT OR IGNORE INTO games (id, slug, title, studio, genre, age_range, short_description, cover_color, play_url, status, is_featured, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
-        'game-alfabe-ogreniyorum', 'alfabe-ogreniyorum', 'Alfabe Öğreniyorum', 'Seyir Games', '3B Eğitici', '3–10 Yaş',
-        '3D harf küpleri arasından duyduğun harfi bul, yıldızları topla. Okul öncesi ve ilkokul için sesli alfabe oyunu.',
-        '#7cc4ff', '', 'Geliştiriliyor', 0, 2, 1
-      ),
-      env.DB.prepare(`INSERT OR IGNORE INTO games (id, slug, title, studio, genre, age_range, short_description, cover_color, play_url, status, is_featured, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
-        'game-meyve-toplama', 'meyve-toplama', 'Meyve Toplama Oyunu', 'Seyir Games', '2B Eşleştirme', '3–10 Yaş',
-        'Elma, armut, muz ve çilekleri çiftçi kamyonetindeki doğru kasalara topla.',
-        '#ffc53d', '', 'Geliştiriliyor', 0, 3, 1
+        'game-masalya', 'masalya', 'Masalya', 'Seyir Games', 'Mobil Oyun', '3–10 Yaş',
+        'Seyir Games bünyesinde çocuklar için geliştirilen 2B ve 3B eğitici mobil oyun dünyası.',
+        '#ffc53d', '', 'Geliştiriliyor', 0, 2, 1
       )
     ]);
   }
