@@ -43,19 +43,19 @@ export default function AppsPage() {
   }, [apps]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
       <Navbar youtubeUrl={settings?.social?.youtube} />
 
-      <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white md:py-20">
+      <section className="bg-[#0e0f12] py-14 text-white md:py-20">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[12px] text-slate-300">
-            <Smartphone className="h-3.5 w-3.5 text-blue-400" strokeWidth={1.75} />
+          <p className="inline-flex items-center gap-2 font-mono text-[12px] text-white/65">
+            <Smartphone className="h-3.5 w-3.5 text-[#e85d2a]" strokeWidth={1.75} />
             <span>KeskinDev Mobil</span>
-          </div>
-          <h1 className="mt-4 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-white sm:text-[44px] md:text-[52px]">
+          </p>
+          <h1 className="mt-4 text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px] md:text-[56px]">
             Mobil Uygulamalar
           </h1>
-          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-slate-300 sm:text-[17px]">
+          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">
             Günlük yaşam, odaklanma, proje yönetimi ve stok takibi için geliştirdiğimiz yüksek performanslı mobil uygulamalar.
           </p>
         </div>
@@ -72,7 +72,7 @@ export default function AppsPage() {
             return (
               <article
                 key={a.id}
-                className="sticker-hover flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+                className="card-lift flex flex-col overflow-hidden rounded-2xl border border-black/[0.08] bg-white"
               >
                 {cover && (
                   <Link to={detailHref} className="block aspect-[16/9] overflow-hidden border-b border-slate-100 bg-slate-100">
@@ -81,16 +81,16 @@ export default function AppsPage() {
                 )}
                 <div className="flex flex-1 flex-col gap-3 p-6 md:p-7">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-mono text-[12px] font-medium text-blue-700">
+                    <span className="rounded-md bg-[#f6f5f2] px-2.5 py-0.5 font-mono text-[12px] font-medium text-[#52525b]">
                       {a.category}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-slate-600">
-                      <span className={`h-2 w-2 rounded-full ${(a.status || 'Yayında') === 'Yayında' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#52525b]">
+                      <span className={`h-2 w-2 rounded-full ${(a.status || 'Yayında') === 'Yayında' ? 'bg-emerald-600' : 'bg-amber-500'}`} />
                       {a.status || 'Yayında'}
                     </span>
                   </div>
-                  <Link to={detailHref} className="hover:text-blue-600">
-                    <h2 className="text-[24px] font-semibold tracking-tight">{a.name}</h2>
+                  <Link to={detailHref} className="hover:text-[#e85d2a]">
+                    <h2 className="text-[24px] font-medium tracking-tight">{a.name}</h2>
                   </Link>
                   <p className="text-[15px] leading-relaxed text-slate-600">{a.shortDescription || a.tagline}</p>
                   {a.highlight && (
@@ -110,7 +110,7 @@ export default function AppsPage() {
                   <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
                     <Link
                       to={detailHref}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-[14px] font-medium text-white transition-colors hover:bg-slate-800"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#e85d2a] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#cf4d1f]"
                     >
                       <span>Tanıtım sayfası</span>
                       <ArrowRight className="h-4 w-4" strokeWidth={1.75} />

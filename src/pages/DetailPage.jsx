@@ -76,7 +76,8 @@ export default function DetailPage({ kind }) {
 
   const isGame = kind === 'game';
   const title = isGame ? item.title : item.name;
-  const coverUrl = safeUrl(isGame ? item.cover_url : item.coverUrl);
+  const fallbackCover = isGame && (item.slug || slug) === 'ada-medeniyeti' ? '/assets/cover-ada.jpg' : '';
+  const coverUrl = safeUrl(isGame ? (item.cover_url || fallbackCover) : item.coverUrl);
   const coverColor = item.cover_color || '#ffc53d';
   const shortDesc = isGame ? item.short_description : (item.shortDescription || item.tagline);
   const fullDesc = isGame ? item.description : item.fullDescription;
@@ -128,7 +129,7 @@ export default function DetailPage({ kind }) {
                   href={playUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-5 text-[15px] font-medium text-white shadow-xs transition-colors hover:bg-blue-700"
+                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#e85d2a] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#cf4d1f]"
                 >
                   {isGame ? <Gamepad2 className="h-[18px] w-[18px]" strokeWidth={1.75} /> : <Globe className="h-[18px] w-[18px]" strokeWidth={1.75} />}
                   <span>{isGame ? 'Hemen oyna' : 'Web sitesini aç'}</span>

@@ -7,8 +7,6 @@ import {
   Code2,
   ExternalLink,
   Gamepad2,
-  Globe,
-  Layers,
   Play,
   Send,
   Smartphone,
@@ -17,10 +15,9 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Reveal from '../components/Reveal';
+import GameCard from '../components/GameCard';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
 import { MOBILE_APPS, WEB_SITES } from '../lib/projects';
-
-const COVER_BG = ['#dbeafe', '#e0f2fe', '#dcfce7', '#fef3c7', '#ede9fe'];
 
 const SOCIAL_META = [
   { key: 'youtube', label: 'YouTube', Icon: Play },
@@ -102,120 +99,133 @@ export default function HomePage() {
     }
   }
 
-  const pillars = [
-    {
-      title: 'Web Oyunları',
-      desc: 'Ada Medeniyeti ve tarayıcıda anında oynanan oyunlar',
-      to: '/oyunlar',
-      count: `${(games || []).filter((g) => (g.genre || '').toLowerCase().includes('web')).length || 1}+`,
-      Icon: Gamepad2
-    },
-    {
-      title: 'Seyir Games',
-      desc: 'Masalya ve çocuklar için 2B / 3B mobil oyun stüdyomuz',
-      to: '/oyunlar',
-      count: 'Stüdyo',
-      Icon: Layers
-    },
-    {
-      title: 'Mobil Uygulamalar',
-      desc: 'TİCKO, Mümin Pusulası, Proje Odak ve Stokbi',
-      to: '/uygulamalar',
-      count: `${mergedApps.length}`,
-      Icon: Smartphone
-    },
-    {
-      title: 'Web Sitelerimiz',
-      desc: 'Yayında olan SaaS, otomasyon ve web platformları',
-      to: '/web-siteleri',
-      count: `${WEB_SITES.length}`,
-      Icon: Globe
-    }
+  const indexStrip = [
+    { num: '01', label: 'Web Oyunları', note: 'Ada Medeniyeti', to: '/oyunlar' },
+    { num: '02', label: 'Seyir Games', note: 'Masalya · 3–10 Yaş', to: '/oyunlar' },
+    { num: '03', label: 'Mobil Uygulamalar', note: `${mergedApps.length} ürün`, to: '/uygulamalar' },
+    { num: '04', label: 'Web Sitelerimiz', note: `${WEB_SITES.length} canlı sistem`, to: '/web-siteleri' }
   ];
 
+  const featuredVideo = videos && videos.length > 0 ? videos[0] : null;
+  const featuredYtId = featuredVideo ? ytId(featuredVideo.url) : '';
+  const sideVideos = videos ? videos.slice(featuredYtId ? 1 : 0, 5) : [];
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
       <Navbar youtubeUrl={youtubeUrl} />
 
       <main>
-        {/* High-contrast Dark Hero */}
-        <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            <div className="animate-rise">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 font-mono text-[12px] text-slate-300">
-                <span className="h-2 w-2 rounded-full bg-blue-400" aria-hidden="true" />
+        {/* Scene Hero — Deep Charcoal with Bespoke Studio Artwork */}
+        <section className="relative overflow-hidden bg-[#0e0f12] text-white">
+          <div className="pointer-events-none absolute inset-0">
+            <img
+              src="/assets/hero-studio.jpg"
+              alt=""
+              className="h-full w-full object-cover object-right opacity-90"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0e0f12] via-[#0e0f12]/90 via-45% to-[#0e0f12]/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f12] via-transparent to-[#0e0f12]/40" />
+          </div>
+
+          <div className="relative mx-auto flex min-h-[540px] max-w-[1200px] flex-col justify-between px-4 pb-10 pt-16 sm:px-6 sm:pt-24 lg:min-h-[620px]">
+            <div className="max-w-[38rem] animate-rise">
+              <p className="inline-flex items-center gap-2 font-mono text-[12px] text-white/70">
+                <span className="h-2 w-2 rounded-full bg-[#e85d2a]" aria-hidden="true" />
                 <span>KeskinDev · Seyir Games</span>
-              </div>
-              <h1 className="mt-5 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-[48px] lg:text-[60px]">
-                {home.title || 'Oyun, yazılım ve dijital ürün stüdyosu'}
+              </p>
+
+              <h1 className="mt-5 text-[38px] font-medium leading-[1.05] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[64px]">
+                Oyun, yazılım ve{' '}
+                <span className="font-editorial font-normal text-[#f4ede4]">dijital ürün</span>{' '}
+                stüdyosu
               </h1>
-              <p className="mt-5 max-w-[36rem] text-[16px] leading-[1.6] text-slate-300 sm:text-[18px]">
+
+              <p className="mt-5 max-w-[33rem] text-[16px] leading-[1.6] text-white/75 sm:text-[18px]">
                 {home.subtitle ||
                   'Seyir Games çatısında web ve mobil oyunlar, KeskinDev tarafında ise mobil uygulamalar, otomasyon sistemleri ve dijital içerikler geliştiriyoruz.'}
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link
                   to="/oyunlar"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-[15px] font-medium text-white transition-colors hover:bg-blue-500 sm:w-auto"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e85d2a] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#cf4d1f] sm:w-auto"
                 >
                   <Gamepad2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   <span>Oyunları keşfet</span>
                 </Link>
                 <Link
                   to="/uygulamalar"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-6 text-[15px] font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-6 text-[15px] font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
                 >
-                  <span>Mobil Uygulamalar</span>
+                  <span>Uygulamalar</span>
                 </Link>
               </div>
             </div>
 
-            {/* Right: 4-pillar Studio Hub */}
-            <div className="animate-rise grid gap-3.5 sm:grid-cols-2 sm:gap-4" style={{ animationDelay: '80ms' }}>
-              {pillars.map(({ title, desc, to, count, Icon }) => (
+            {/* Bottom 4-column Architectural Index Strip */}
+            <div className="mt-14 grid grid-cols-2 border-t border-white/15 pt-6 sm:grid-cols-4">
+              {indexStrip.map((item, idx) => (
                 <Link
-                  key={title}
-                  to={to}
-                  className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-blue-400/50 hover:bg-white/[0.08]"
+                  key={item.num}
+                  to={item.to}
+                  className={`group flex flex-col gap-1 py-2 transition-colors ${
+                    idx > 0 ? 'sm:border-l sm:border-white/10 sm:pl-6' : ''
+                  } ${idx < 3 ? 'pr-4' : ''}`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-blue-400 transition-colors group-hover:bg-blue-600 group-hover:text-white">
-                      <Icon className="h-5 w-5" strokeWidth={1.75} />
-                    </span>
-                    <span className="font-mono text-[12px] font-medium tabular-nums text-slate-400">
-                      {count}
-                    </span>
-                  </div>
-                  <div className="mt-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-[17px] font-semibold text-white group-hover:text-blue-300">
-                        {title}
-                      </h2>
-                      <ArrowUpRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-300" strokeWidth={1.75} />
-                    </div>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-slate-400">{desc}</p>
-                  </div>
+                  <span className="font-mono text-[11px] tabular-nums text-[#e85d2a]">{item.num}</span>
+                  <span className="text-[15px] font-medium text-white group-hover:text-[#f4ede4]">{item.label}</span>
+                  <span className="text-[13px] text-white/55">{item.note}</span>
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Games Preview */}
-        <section className="py-14 sm:py-16 md:py-24">
+        {/* Live Studio Ecosystem Marquee */}
+        <div className="overflow-hidden border-b border-black/[0.08] bg-white py-3.5" aria-hidden="true">
+          <div className="marquee-track items-center gap-8 font-mono text-[12px] text-[#52525b]">
+            {[
+              'Seyir Games',
+              'Ada Medeniyeti',
+              'Masalya',
+              'TİCKO',
+              'Mümin Pusulası',
+              'Proje Odak',
+              'Stokbi',
+              'Site Yönetimi',
+              'Organik Tarım',
+              'Seyir Games',
+              'Ada Medeniyeti',
+              'Masalya',
+              'TİCKO',
+              'Mümin Pusulası',
+              'Proje Odak',
+              'Stokbi',
+              'Site Yönetimi',
+              'Organik Tarım'
+            ].map((item, i) => (
+              <span key={i} className="inline-flex shrink-0 items-center gap-3">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#e85d2a]" />
+                <span>{item}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* 01 · Oyunlar (Asymmetric Showcase) */}
+        <section className="py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
-              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
                 <div>
-                  <p className="font-mono text-[12px] font-medium text-blue-600">SEYİR GAMES</p>
-                  <h2 className="mt-1.5 text-[28px] font-semibold tracking-tight sm:text-[32px] md:text-[36px]">
+                  <span className="font-mono text-[12px] text-[#71717a]">01 · Seyir Games</span>
+                  <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
                     Oyunlarımız
                   </h2>
-                  <p className="mt-2 text-slate-600">Web oyunları ve Seyir Games mobil oyun projeleri</p>
                 </div>
                 <Link
                   to="/oyunlar"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600 hover:text-blue-700"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111214] hover:text-[#e85d2a]"
                 >
                   <span>Tüm oyunlar</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
@@ -224,120 +234,72 @@ export default function HomePage() {
             </Reveal>
 
             {games === null ? (
-              <p className="text-slate-500">Yükleniyor</p>
+              <p className="text-[#71717a]">Yükleniyor</p>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {games.slice(0, 3).map((g, i) => {
-                  const cover = safeUrl(g.cover_url);
-                  const play = safeUrl(g.play_url);
-                  const detailHref = `/oyun/${encodeURIComponent(g.slug || g.id)}`;
-                  return (
-                    <article
-                      key={g.id}
-                      className="sticker-hover flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-                    >
-                      <Link
-                        to={detailHref}
-                        className="relative block aspect-[16/10] overflow-hidden"
-                        style={{ backgroundColor: cover ? '#0f172a' : (g.cover_color || COVER_BG[i % COVER_BG.length]) }}
-                      >
-                        {cover ? (
-                          <img src={cover} alt={g.title} loading="lazy" className="h-full w-full object-cover" />
-                        ) : (
-                          <span className="grid h-full w-full place-items-center text-[76px] font-semibold text-slate-900/75">
-                            {(g.title || '?').charAt(0)}
-                          </span>
-                        )}
-                        {g.status && (
-                          <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-800 shadow-xs">
-                            {g.status}
-                          </span>
-                        )}
-                      </Link>
-                      <div className="flex flex-1 flex-col gap-2 p-6">
-                        <div className="font-mono text-[12px] text-slate-500">
-                          {[g.studio || 'Seyir Games', g.genre, g.age_range].filter(Boolean).join(' · ')}
-                        </div>
-                        <Link to={detailHref} className="hover:text-blue-600">
-                          <h3 className="text-[20px] font-semibold">{g.title}</h3>
-                        </Link>
-                        <p className="text-[14px] leading-relaxed text-slate-600">{g.short_description}</p>
-                        <div className="mt-auto flex items-center gap-2.5 pt-4">
-                          {play && (
-                            <a
-                              href={play}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-[13px] font-medium text-white hover:bg-blue-700"
-                            >
-                              <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
-                              <span>Oyna</span>
-                            </a>
-                          )}
-                          <Link
-                            to={detailHref}
-                            className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3.5 text-[13px] font-medium text-slate-700 hover:border-slate-400"
-                          >
-                            <span>İncele</span>
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+              <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
+                {games.slice(0, 2).map((g, i) => (
+                  <GameCard key={g.id} game={g} featured={false} index={i} />
+                ))}
               </div>
             )}
           </div>
         </section>
 
-        {/* Mobile Apps Preview */}
-        <section className="border-y border-slate-200/80 bg-slate-50 py-16 md:py-24">
-          <div className="mx-auto max-w-[1200px] px-6">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[12px] font-medium text-blue-600">MOBİL ÜRÜNLER</p>
-                <h2 className="mt-1.5 text-[30px] font-semibold tracking-tight md:text-[36px]">
-                  Mobil Uygulamalar
-                </h2>
-                <p className="mt-2 text-slate-600">TİCKO, Mümin Pusulası, Proje Odak ve Stokbi</p>
+        {/* 02 · Mobil Uygulamalar (2x2 Editorial Grid) */}
+        <section className="border-t border-black/[0.08] bg-white py-16 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            <Reveal>
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
+                <div>
+                  <span className="font-mono text-[12px] text-[#71717a]">02 · Mobil ürünler</span>
+                  <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
+                    Mobil Uygulamalar
+                  </h2>
+                </div>
+                <Link
+                  to="/uygulamalar"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111214] hover:text-[#e85d2a]"
+                >
+                  <span>Tüm uygulamalar</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
               </div>
-              <Link
-                to="/uygulamalar"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600 hover:text-blue-700"
-              >
-                <span>Tüm uygulamalar</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-              </Link>
-            </div>
+            </Reveal>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {mergedApps.slice(0, 4).map((a) => {
-                const cover = safeUrl(a.coverUrl);
+            <div className="grid gap-6 md:grid-cols-2">
+              {mergedApps.slice(0, 4).map((a, idx) => {
                 const detailHref = `/proje/${encodeURIComponent(a.slug || a.id)}`;
                 return (
                   <Link
                     key={a.id}
                     to={detailHref}
-                    className="sticker-hover group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+                    className="card-lift group flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#f6f5f2] p-6 hover:border-black/20 sm:p-7"
                   >
-                    {cover && (
-                      <div className="aspect-[16/9] overflow-hidden border-b border-slate-100 bg-slate-100">
-                        <img src={cover} alt={a.name} loading="lazy" className="h-full w-full object-cover" />
-                      </div>
-                    )}
-                    <div className="flex flex-1 flex-col gap-2 p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-medium text-slate-500">{a.category}</span>
-                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-600">
-                          <span className={`h-1.5 w-1.5 rounded-full ${(a.status || 'Yayında') === 'Yayında' ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                    <div>
+                      <div className="flex items-center justify-between gap-3 font-mono text-[12px] text-[#71717a]">
+                        <span className="tabular-nums">0{idx + 1} · {a.category}</span>
+                        <span className="inline-flex items-center gap-1.5 text-[#52525b]">
+                          <span className={`h-1.5 w-1.5 rounded-full ${(a.status || 'Yayında') === 'Yayında' ? 'bg-emerald-600' : 'bg-amber-500'}`} />
                           {a.status || 'Yayında'}
                         </span>
                       </div>
-                      <h3 className="text-[19px] font-semibold text-slate-900 group-hover:text-blue-600">
+                      <h3 className="mt-4 text-[24px] font-medium tracking-[-0.02em] text-[#111214] group-hover:text-[#e85d2a]">
                         {a.name}
                       </h3>
-                      <p className="text-[14px] leading-relaxed text-slate-600">{a.highlight || a.shortDescription}</p>
-                      <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-medium text-blue-600">
+                      <p className="mt-2 text-[15px] leading-relaxed text-[#52525b]">
+                        {a.highlight || a.shortDescription}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between border-t border-black/[0.08] pt-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {(a.platforms || []).map((p) => (
+                          <span key={p} className="rounded bg-white px-2 py-0.5 font-mono text-[11px] text-[#52525b]">
+                            {p}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#111214] group-hover:text-[#e85d2a]">
                         <span>İncele</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                       </span>
@@ -349,70 +311,74 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Web Sites Preview */}
-        <section className="py-16 md:py-24">
-          <div className="mx-auto max-w-[1200px] px-6">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[12px] font-medium text-blue-600">WEB PLATFORMLARI</p>
-                <h2 className="mt-1.5 text-[30px] font-semibold tracking-tight md:text-[36px]">
-                  Web Sitelerimiz
-                </h2>
-                <p className="mt-2 text-slate-600">Aktif yayında olan web uygulamaları ve kurumsal sistemler</p>
+        {/* 03 · Web Sitelerimiz (Architectural Numbered Index List) */}
+        <section className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+            <Reveal>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="font-mono text-[12px] text-[#71717a]">03 · Canlı sistemler</span>
+                  <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
+                    Web Sitelerimiz
+                  </h2>
+                </div>
+                <Link
+                  to="/web-siteleri"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111214] hover:text-[#e85d2a]"
+                >
+                  <span>Detaylı vitrin</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
               </div>
-              <Link
-                to="/web-siteleri"
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600 hover:text-blue-700"
-              >
-                <span>Tüm web siteleri</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-              </Link>
-            </div>
+            </Reveal>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {WEB_SITES.map((site) => (
+            <div className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
+              {WEB_SITES.map((site, idx) => (
                 <a
                   key={site.id}
                   href={site.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="sticker-hover group flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="group grid items-center gap-3 py-5 transition-colors hover:bg-black/[0.02] sm:grid-cols-[48px_1.1fr_1fr_auto] sm:gap-6 sm:px-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="font-mono text-[12px] tabular-nums text-[#71717a]">0{idx + 1}</span>
+                  <div>
+                    <h3 className="text-[18px] font-medium text-[#111214] group-hover:text-[#e85d2a]">{site.name}</h3>
+                    <p className="mt-0.5 text-[14px] text-[#52525b]">{site.description}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[#71717a]">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                       {site.status}
                     </span>
-                    <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-blue-600" strokeWidth={1.75} />
+                    <span>·</span>
+                    <span>{site.displayDomain}</span>
                   </div>
-                  <h3 className="mt-1 text-[18px] font-semibold text-slate-900 group-hover:text-blue-600">
-                    {site.name}
-                  </h3>
-                  <p className="text-[14px] text-slate-600">{site.description}</p>
-                  <span className="mt-auto pt-2 font-mono text-[12px] text-slate-400">{site.displayDomain}</span>
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-white text-[#111214] transition-colors group-hover:border-[#e85d2a] group-hover:bg-[#e85d2a] group-hover:text-white">
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+                  </span>
                 </a>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Videos — Dark Contrast Band */}
-        <section className="border-y border-white/10 bg-[#0f172a] py-14 text-white sm:py-16 md:py-24">
+        {/* 04 · Son Videolar (Deep Charcoal Asymmetric Split) */}
+        <section className="bg-[#0e0f12] py-16 text-white sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
-              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
                 <div>
-                  <p className="font-mono text-[12px] font-medium text-red-400">YOUTUBE &amp; MEDYA</p>
-                  <h2 className="mt-1.5 text-[28px] font-semibold tracking-tight text-white sm:text-[32px] md:text-[36px]">
+                  <span className="font-mono text-[12px] text-[#e85d2a]">04 · YouTube ve medya</span>
+                  <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] text-white sm:text-[38px]">
                     Son Videolar
                   </h2>
-                  <p className="mt-2 text-slate-400">Oyun geliştirme, yazılım ve dijital içerik paylaşımlarımız</p>
                 </div>
                 <a
                   href={youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-400 hover:text-blue-300"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white/80 hover:text-[#e85d2a]"
                 >
                   <span>YouTube kanalı</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
@@ -421,114 +387,121 @@ export default function HomePage() {
             </Reveal>
 
             {videos === null ? (
-              <p className="text-slate-400">Yükleniyor</p>
+              <p className="text-white/50">Yükleniyor</p>
             ) : videos.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.04] p-7 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-white/10 bg-[#181a1f] p-8">
                 <div>
-                  <h3 className="text-[20px] font-semibold text-white">YouTube kanalımızda yayındayız</h3>
-                  <p className="mt-1 text-slate-400">Yeni oyun geliştirme ve yazılım videoları için kanalı takip edebilirsiniz</p>
+                  <h3 className="text-[20px] font-medium text-white">YouTube kanalımızda yayındayız</h3>
+                  <p className="mt-1 text-white/60">Oyun geliştirme, yazılım ve dijital içerik videoları kanalımızda</p>
                 </div>
                 <a
                   href={youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-[14px] font-medium text-white hover:bg-blue-500"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#e85d2a] px-5 text-[14px] font-medium text-white hover:bg-[#cf4d1f]"
                 >
-                  <Play className="h-4 w-4 fill-white text-white" strokeWidth={1.75} />
+                  <Play className="h-4 w-4 fill-current" strokeWidth={1.75} />
                   <span>Kanala git</span>
                 </a>
               </div>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {videos.slice(0, 6).map((v, i) => {
-                  const id = ytId(v.url);
-                  const thumb = safeUrl(v.thumbnail_url) || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
-                  const featured = i === 0 && Boolean(v.is_featured) && id;
+              <div className="grid gap-8 lg:grid-cols-[1.35fr_0.95fr]">
+                {featuredYtId && featuredVideo && (
+                  <div className="flex flex-col gap-3">
+                    <iframe
+                      className="aspect-video w-full rounded-2xl border border-white/10 bg-black"
+                      src={`https://www.youtube-nocookie.com/embed/${featuredYtId}`}
+                      title={featuredVideo.title}
+                      loading="lazy"
+                      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                    <div className="mt-1 flex items-center gap-2 font-mono text-[12px] text-white/50">
+                      <span>{featuredVideo.platform || 'YouTube'}</span>
+                      {featuredVideo.published_at && <span>· {featuredVideo.published_at}</span>}
+                    </div>
+                    <h3 className="text-[22px] font-medium leading-snug text-white">{featuredVideo.title}</h3>
+                  </div>
+                )}
 
-                  if (featured) {
+                <div className="flex flex-col divide-y divide-white/10 border-t border-white/10 lg:border-t-0">
+                  {sideVideos.map((v) => {
+                    const id = ytId(v.url);
+                    const thumb = safeUrl(v.thumbnail_url) || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
                     return (
-                      <div key={v.id} className="flex flex-col gap-3 md:col-span-2 lg:row-span-2">
-                        <iframe
-                          className="aspect-video w-full rounded-2xl border border-white/10 bg-black"
-                          src={`https://www.youtube-nocookie.com/embed/${id}`}
-                          title={v.title}
-                          loading="lazy"
-                          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                        <h3 className="text-[20px] font-semibold leading-snug text-white">{v.title}</h3>
-                        {v.description && <p className="text-[14px] text-slate-400">{v.description}</p>}
-                      </div>
+                      <a
+                        key={v.id}
+                        href={safeUrl(v.url) || youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-center gap-4 py-4 first:pt-0"
+                      >
+                        <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#181a1f]">
+                          {thumb && (
+                            <img
+                              src={thumb}
+                              alt={v.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          )}
+                          <span className="absolute bottom-1.5 right-1.5 grid h-6 w-7 place-items-center rounded bg-[#e85d2a] text-white">
+                            <Play className="h-3 w-3 fill-current" strokeWidth={1.75} />
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="line-clamp-2 text-[15px] font-medium leading-snug text-white group-hover:text-[#e85d2a]">
+                            {v.title}
+                          </h4>
+                          <span className="mt-1.5 block font-mono text-[11px] text-white/50">
+                            {[v.platform || 'YouTube', v.published_at].filter(Boolean).join(' · ')}
+                          </span>
+                        </div>
+                      </a>
                     );
-                  }
-
-                  return (
-                    <a
-                      key={v.id}
-                      href={safeUrl(v.url) || youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-col gap-2.5"
-                    >
-                      <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-slate-800">
-                        {thumb && (
-                          <img
-                            src={thumb}
-                            alt={v.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
-                        )}
-                        <span className="absolute bottom-2.5 left-2.5 grid h-8 w-10 place-items-center rounded-lg bg-slate-950/90 text-white">
-                          <Play className="h-3.5 w-3.5 fill-red-500 text-red-500" strokeWidth={1.75} />
-                        </span>
-                      </div>
-                      <h3 className="text-[16px] font-semibold leading-snug text-white group-hover:text-blue-300">{v.title}</h3>
-                      <span className="font-mono text-[12px] text-slate-400">
-                        {[v.platform, v.published_at].filter(Boolean).join(' · ')}
-                      </span>
-                    </a>
-                  );
-                })}
+                  })}
+                </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* Blog Preview */}
+        {/* 05 · Geliştirme Notları */}
         {blogs && blogs.length > 0 && (
-          <section className="py-16 md:py-24">
-            <div className="mx-auto max-w-[1200px] px-6">
-              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <section className="bg-white py-16 sm:py-24">
+            <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-black/[0.08] pb-6">
                 <div>
-                  <p className="font-mono text-[12px] font-medium text-blue-600">BLOG</p>
-                  <h2 className="mt-1.5 text-[30px] font-semibold tracking-tight md:text-[36px]">
+                  <span className="font-mono text-[12px] text-[#71717a]">05 · Blog</span>
+                  <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
                     Geliştirme Notları
                   </h2>
                 </div>
                 <Link
                   to="/blog"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600 hover:text-blue-700"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111214] hover:text-[#e85d2a]"
                 >
                   <span>Tüm yazılar</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
               </div>
 
-              <div className="grid gap-6 md:grid-cols-3">
-                {blogs.slice(0, 3).map((p) => (
+              <div className="grid border-b border-black/[0.08] md:grid-cols-3">
+                {blogs.slice(0, 3).map((p, idx) => (
                   <Link
                     key={p.id}
                     to={`/blog#${encodeURIComponent(p.slug)}`}
-                    className="sticker-hover group flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                    className={`group flex flex-col gap-2.5 py-6 ${
+                      idx > 0 ? 'border-t border-black/[0.08] md:border-l md:border-t-0 md:pl-7' : ''
+                    } ${idx < 2 ? 'md:pr-7' : ''}`}
                   >
-                    <span className="font-mono text-[12px] text-slate-500">
-                      {p.date} · {p.category}
+                    <span className="font-mono text-[12px] text-[#71717a]">
+                      {p.category} · {p.date}
                     </span>
-                    <h3 className="text-[18px] font-semibold leading-snug text-slate-900 group-hover:text-blue-600">
+                    <h3 className="text-[19px] font-medium leading-snug text-[#111214] group-hover:text-[#e85d2a]">
                       {p.title}
                     </h3>
-                    <p className="text-[14px] leading-relaxed text-slate-600">{p.summary}</p>
+                    <p className="text-[14px] leading-relaxed text-[#52525b]">{p.summary}</p>
                   </Link>
                 ))}
               </div>
@@ -537,30 +510,30 @@ export default function HomePage() {
         )}
 
         {/* Contact */}
-        <section id="iletisim" className="border-t border-slate-200/80 bg-slate-50 py-16 md:py-24">
-          <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-6 lg:grid-cols-2 lg:gap-16">
+        <section id="iletisim" className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
+          <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
             <div>
-              <p className="font-mono text-[12px] font-medium text-blue-600">İLETİŞİM</p>
-              <h2 className="mt-1.5 text-[30px] font-semibold tracking-tight md:text-[36px]">
+              <span className="font-mono text-[12px] text-[#71717a]">İletişim</span>
+              <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
                 Projeniz veya iş birliği için ulaşın
               </h2>
-              <p className="mt-4 max-w-[34rem] text-[16px] leading-relaxed text-slate-600">
+              <p className="mt-4 max-w-[34rem] text-[16px] leading-relaxed text-[#52525b]">
                 Oyun geliştirme, mobil yazılım, otomasyon sistemleri veya dijital içerik iş birlikleri için doğrudan mesaj gönderebilirsiniz.
               </p>
 
               <ul className="mt-8 space-y-3 text-[15px]">
                 <li className="grid grid-cols-[80px_1fr] gap-3">
-                  <span className="text-slate-500">E-posta</span>
+                  <span className="text-[#71717a]">E-posta</span>
                   <a
                     href={`mailto:${contact.email || 'iletisim@keskindev.com'}`}
-                    className="font-medium text-slate-900 hover:text-blue-600"
+                    className="font-medium text-[#111214] hover:text-[#e85d2a]"
                   >
                     {contact.email || 'iletisim@keskindev.com'}
                   </a>
                 </li>
                 <li className="grid grid-cols-[80px_1fr] gap-3">
-                  <span className="text-slate-500">Konum</span>
-                  <span className="text-slate-700">{contact.address || 'Kayseri, Türkiye'}</span>
+                  <span className="text-[#71717a]">Konum</span>
+                  <span className="text-[#52525b]">{contact.address || 'Türkiye'}</span>
                 </li>
               </ul>
 
@@ -572,9 +545,9 @@ export default function HomePage() {
                       href={safeUrl(social[key])}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-black/10 bg-white px-3 text-[13px] font-medium text-[#111214] transition-colors hover:border-black/30"
                     >
-                      <Icon className="h-4 w-4 text-slate-500" strokeWidth={1.75} />
+                      <Icon className="h-4 w-4 text-[#71717a]" strokeWidth={1.75} />
                       <span>{label}</span>
                     </a>
                   ))}
@@ -584,31 +557,31 @@ export default function HomePage() {
 
             <form
               onSubmit={handleSubmit}
-              className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-7 shadow-xs"
+              className="grid gap-4 rounded-2xl border border-black/[0.08] bg-white p-7"
             >
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="grid gap-1.5 text-[13px] font-medium text-slate-700">
+                <label className="grid gap-1.5 text-[13px] font-medium text-[#52525b]">
                   <span>Adınız</span>
                   <input
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-[15px] text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="h-10 rounded-lg border border-black/15 bg-white px-3 text-[15px] text-[#111214] focus:border-[#e85d2a] focus:outline-none"
                   />
                 </label>
-                <label className="grid gap-1.5 text-[13px] font-medium text-slate-700">
+                <label className="grid gap-1.5 text-[13px] font-medium text-[#52525b]">
                   <span>E-posta</span>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-[15px] text-slate-900 focus:border-blue-600 focus:outline-none"
+                    className="h-10 rounded-lg border border-black/15 bg-white px-3 text-[15px] text-[#111214] focus:border-[#e85d2a] focus:outline-none"
                   />
                 </label>
               </div>
               <div className="grid gap-1.5">
-                <span className="text-[13px] font-medium text-slate-700">Hızlı konu seç</span>
+                <span className="text-[13px] font-medium text-[#52525b]">Hızlı konu seç</span>
                 <div className="flex flex-wrap gap-2">
                   {['Oyun / İçerik', 'Web / SaaS', 'Mobil Uygulama', 'İş Birliği'].map((topic) => (
                     <button
@@ -617,8 +590,8 @@ export default function HomePage() {
                       onClick={() => setForm((f) => ({ ...f, subject: topic }))}
                       className={`h-8 cursor-pointer rounded-lg border px-3 text-[12px] font-medium transition-colors ${
                         form.subject === topic
-                          ? 'border-blue-600 bg-blue-50 text-blue-700'
-                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400'
+                          ? 'border-[#e85d2a] bg-[#e85d2a]/10 text-[#cf4d1f]'
+                          : 'border-black/10 bg-[#f6f5f2] text-[#52525b] hover:border-black/30'
                       }`}
                     >
                       {topic}
@@ -626,29 +599,29 @@ export default function HomePage() {
                   ))}
                 </div>
               </div>
-              <label className="grid gap-1.5 text-[13px] font-medium text-slate-700">
+              <label className="grid gap-1.5 text-[13px] font-medium text-[#52525b]">
                 <span>Konu</span>
                 <input
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
                   placeholder="Oyun, yazılım veya iş birliği"
-                  className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-[15px] text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="h-10 rounded-lg border border-black/15 bg-white px-3 text-[15px] text-[#111214] focus:border-[#e85d2a] focus:outline-none"
                 />
               </label>
-              <label className="grid gap-1.5 text-[13px] font-medium text-slate-700">
+              <label className="grid gap-1.5 text-[13px] font-medium text-[#52525b]">
                 <span>Mesaj</span>
                 <textarea
                   rows={5}
                   required
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  className="resize-y rounded-lg border border-slate-300 bg-white p-3 text-[15px] text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="resize-y rounded-lg border border-black/15 bg-white p-3 text-[15px] text-[#111214] focus:border-[#e85d2a] focus:outline-none"
                 />
               </label>
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-[15px] font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e85d2a] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#cf4d1f] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" strokeWidth={1.75} />
                 <span>{sending ? 'Gönderiliyor' : 'Gönder'}</span>
@@ -656,7 +629,7 @@ export default function HomePage() {
               {notice.text && (
                 <p
                   role="status"
-                  className={`text-[14px] ${notice.type === 'ok' ? 'text-emerald-600' : 'text-red-600'}`}
+                  className={`text-[14px] ${notice.type === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}
                 >
                   {notice.text}
                 </p>

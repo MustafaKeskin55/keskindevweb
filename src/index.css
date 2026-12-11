@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #ffffff;
-  --color-paper-alt: #f8fafc;
+  --color-ink: #0e0f12;
+  --color-ink-soft: #181a1f;
+  --color-alabaster: #f6f5f2;
+  --color-paper: #f6f5f2;
+  --color-paper-alt: #eeece7;
   --color-card: #ffffff;
-  --color-ink: #0f172a;
-  --color-ink-2: #475569;
-  --color-ink-muted: #64748b;
-  --color-brand: #2563eb;
-  --color-brand-hover: #1d4ed8;
+  --color-ink-2: #52525b;
+  --color-ink-muted: #71717a;
+  --color-ember: #e85d2a;
+  --color-ember-hover: #cf4d1f;
   --color-sun: #ffc53d;
   --color-yt: #ef4444;
 
@@ -20,7 +22,8 @@
   --color-dash-text-2: #a1a1a6;
   --color-dash-muted: #85858b;
 
-  --font-sans: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -30,21 +33,22 @@
     font-family: var(--font-sans);
   }
   :focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #e85d2a;
     outline-offset: 2px;
     border-radius: 6px;
   }
 }
 
-.sticker {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+.font-editorial {
+  font-family: var(--font-serif);
 }
-.sticker-hover {
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+.card-lift {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.sticker-hover:hover {
+.card-lift:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 28px rgba(14, 15, 18, 0.06);
 }
 
 @keyframes rise {
@@ -59,10 +63,25 @@
 }
 
 .animate-rise {
-  animation: rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-rise { animation: none; opacity: 1; transform: none; }
+  .marquee-track { animation: none; }
 }

@@ -141,28 +141,28 @@ export default function BlogPage() {
   const list = featured ? filtered.slice(1) : filtered;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-[#f6f5f2] text-[#111214]">
       <Navbar youtubeUrl={settings?.social?.youtube} />
 
-      <section className="border-b border-white/10 bg-gradient-to-b from-[#0b1120] via-[#0f172a] to-[#131f3a] py-14 text-white md:py-20">
+      <section className="bg-[#0e0f12] py-14 text-white md:py-20">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-6 px-4 sm:px-6">
           <div>
-            <p className="mb-3 font-mono text-[12px] text-blue-400">GELİŞTİRME NOTLARI</p>
-            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-white sm:text-[44px] md:text-[52px]">
+            <p className="mb-3 font-mono text-[12px] text-[#e85d2a]">Geliştirme notları</p>
+            <h1 className="text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px] md:text-[56px]">
               Blog
             </h1>
-            <p className="mt-3 max-w-[34rem] text-[16px] text-slate-300 sm:text-[17px]">
+            <p className="mt-3 max-w-[34rem] text-[16px] text-white/70 sm:text-[17px]">
               Oyun geliştirme, mobil mimari ve projelerde öğrendiğimiz teknik notlar.
             </p>
           </div>
 
           <label className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" strokeWidth={1.75} />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" strokeWidth={1.75} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Yazı ara"
-              className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.06] pl-9 pr-3 text-[14px] text-white placeholder:text-slate-400 focus:border-blue-400 focus:outline-none"
+              className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.06] pl-9 pr-3 text-[14px] text-white placeholder:text-white/45 focus:border-[#e85d2a] focus:outline-none"
             />
           </label>
         </div>
@@ -199,9 +199,9 @@ export default function BlogPage() {
         </div>
 
         {blogs === null ? (
-          <p className="py-12 text-ink-muted">Yazılar yükleniyor</p>
+          <p className="py-12 text-slate-500">Yazılar yükleniyor</p>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-ink/15 p-12 text-center text-ink-2">
+          <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-600">
             Eşleşen yazı bulunamadı.
           </div>
         ) : (
@@ -209,24 +209,26 @@ export default function BlogPage() {
             {featured && (
               <article
                 onClick={() => openPost(featured.slug)}
-                className="sticker sticker-hover mb-10 cursor-pointer rounded-2xl border-2 border-ink bg-card p-7 md:p-9"
+                className="sticker-hover group mb-10 cursor-pointer rounded-2xl border border-slate-200 bg-white p-7 shadow-xs hover:border-blue-500/40 md:p-9"
               >
-                <div className="mb-3 flex flex-wrap items-center gap-3 font-mono text-[12px] text-ink-muted">
-                  <span className="rounded-[6px] border border-ink/15 bg-sun/40 px-2 py-0.5 text-ink">
+                <div className="mb-4 flex flex-wrap items-center gap-3 font-mono text-[12px] text-slate-500">
+                  <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700">
                     {featured.category}
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
                     {featured.date}
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
                     {featured.readTime}
                   </span>
                 </div>
-                <h2 className="text-[26px] font-semibold leading-tight md:text-[32px]">{featured.title}</h2>
-                <p className="mt-3 max-w-[46rem] text-[16px] text-ink-2">{featured.summary}</p>
-                <span className="mt-5 inline-flex items-center gap-1.5 border-b-2 border-sun pb-0.5 text-[15px] font-medium text-ink">
+                <h2 className="text-[26px] font-semibold leading-tight text-slate-900 group-hover:text-blue-600 md:text-[32px]">
+                  {featured.title}
+                </h2>
+                <p className="mt-3 max-w-[46rem] text-[16px] leading-relaxed text-slate-600">{featured.summary}</p>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-medium text-blue-600">
                   <span>Yazıyı oku</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </span>
@@ -238,17 +240,17 @@ export default function BlogPage() {
                 <article
                   key={b.id}
                   onClick={() => openPost(b.slug)}
-                  className="group flex cursor-pointer flex-col rounded-2xl border border-ink/10 bg-card p-6 transition-colors duration-150 hover:border-ink"
+                  className="sticker-hover group flex cursor-pointer flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-blue-500/40"
                 >
-                  <div className="mb-3 flex items-center justify-between gap-2 font-mono text-[12px] text-ink-muted">
-                    <span>{b.category}</span>
+                  <div className="mb-4 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-500">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">{b.category}</span>
                     <span>{b.date}</span>
                   </div>
-                  <h3 className="text-[19px] font-semibold leading-snug decoration-sun decoration-[3px] underline-offset-4 group-hover:underline">
+                  <h3 className="text-[19px] font-semibold leading-snug text-slate-900 group-hover:text-blue-600">
                     {b.title}
                   </h3>
-                  <p className="mt-2 flex-1 text-[15px] text-ink-2">{b.summary}</p>
-                  <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-3 font-mono text-[12px] text-ink-muted">
+                  <p className="mt-2.5 flex-1 text-[14px] leading-relaxed text-slate-600">{b.summary}</p>
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 font-mono text-[12px] text-slate-500">
                     <span>{b.readTime}</span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -279,8 +281,8 @@ export default function BlogPage() {
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-[2px] md:p-8"
         >
           <div className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="h-1 w-full bg-slate-100">
-              <div className="h-full bg-blue-600 transition-[width] duration-150" style={{ width: `${readProgress}%` }} />
+            <div className="h-1 w-full bg-black/5">
+              <div className="h-full bg-[#e85d2a] transition-[width] duration-150" style={{ width: `${readProgress}%` }} />
             </div>
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <span className="rounded-md bg-blue-50 px-2.5 py-0.5 font-mono text-[12px] font-medium text-blue-700">
@@ -338,7 +340,7 @@ export default function BlogPage() {
                 <Link
                   to="/#iletisim"
                   onClick={() => setActivePost(null)}
-                  className="inline-flex h-10 items-center rounded-xl bg-blue-600 px-4 text-[14px] font-medium text-white hover:bg-blue-700"
+                  className="inline-flex h-10 items-center rounded-xl bg-[#e85d2a] px-4 text-[14px] font-medium text-white hover:bg-[#cf4d1f]"
                 >
                   İletişime geç
                 </Link>

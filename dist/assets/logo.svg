@@ -1,12 +1,12 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 48" width="176" height="48" fill="none">
   <g transform="translate(2, 3)">
-    <polygon points="21,2 38,11.5 38,30.5 21,40 4,30.5 4,11.5" fill="#2563eb"/>
+    <polygon points="21,2 38,11.5 38,30.5 21,40 4,30.5 4,11.5" fill="#e85d2a"/>
     <path d="M15 13 L15 29 M15 21 L27 13 M20 18 L28 29" stroke="#ffffff" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="52" y="26" font-family="'Bricolage Grotesque', system-ui, -apple-system, sans-serif" font-weight="600" font-size="21" letter-spacing="-0.02em" fill="#0f172a">
+  <text x="52" y="26" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-weight="600" font-size="20" letter-spacing="-0.02em" fill="#111214">
     KeskinDev
   </text>
-  <text x="53" y="39" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="500" font-size="9.5" letter-spacing="0.06em" fill="#64748b">
-    OYUN &amp; YAZILIM
+  <text x="53" y="39" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="500" font-size="9.5" letter-spacing="0.04em" fill="#71717a">
+    Oyun &amp; Yazılım
   </text>
 </svg>
