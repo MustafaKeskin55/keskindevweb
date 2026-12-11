@@ -16,6 +16,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Reveal from '../components/Reveal';
 import GameCard from '../components/GameCard';
+import NumberTicker from '../components/NumberTicker';
 import { DEFAULT_YOUTUBE, publicGet, publicPost, safeUrl, ytId } from '../lib/api';
 import { MOBILE_APPS, WEB_SITES } from '../lib/projects';
 
@@ -39,6 +40,7 @@ export default function HomePage() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState({ type: '', text: '' });
+  const [activeSiteIdx, setActiveSiteIdx] = useState(0);
 
   useEffect(() => {
     publicGet('/api/public/settings').then((d) => d && setSettings(d));
@@ -100,11 +102,13 @@ export default function HomePage() {
   }
 
   const indexStrip = [
-    { num: '01', label: 'Web Oyunları', note: 'Ada Medeniyeti', to: '/oyunlar' },
-    { num: '02', label: 'Seyir Games', note: 'Masalya · 3–10 Yaş', to: '/oyunlar' },
-    { num: '03', label: 'Mobil Uygulamalar', note: `${mergedApps.length} ürün`, to: '/uygulamalar' },
-    { num: '04', label: 'Web Sitelerimiz', note: `${WEB_SITES.length} canlı sistem`, to: '/web-siteleri' }
+    { num: 2, suffix: '+', label: 'Oyun Projesi', note: 'Ada Medeniyeti · Masalya', to: '/oyunlar' },
+    { num: mergedApps.length, suffix: '', label: 'Mobil Uygulama', note: 'TİCKO · Mümin Pusulası', to: '/uygulamalar' },
+    { num: WEB_SITES.length, suffix: '', label: 'Canlı Web Sistemi', note: 'Cloudflare kenar ağı', to: '/web-siteleri' },
+    { num: 100, suffix: '%', label: 'Kendi Altyapımız', note: 'Seyir Games & KeskinDev', to: '/blog' }
   ];
+
+  const activeSite = WEB_SITES[activeSiteIdx] || WEB_SITES[0];
 
   const featuredVideo = videos && videos.length > 0 ? videos[0] : null;
   const featuredYtId = featuredVideo ? ytId(featuredVideo.url) : '';
@@ -115,66 +119,109 @@ export default function HomePage() {
       <Navbar youtubeUrl={youtubeUrl} />
 
       <main>
-        {/* Scene Hero — Deep Charcoal with Bespoke Studio Artwork */}
-        <section className="relative overflow-hidden bg-[#0e0f12] text-white">
-          <div className="pointer-events-none absolute inset-0">
-            <img
-              src="/assets/hero-studio.jpg"
-              alt=""
-              className="h-full w-full object-cover object-right opacity-90"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0e0f12] via-[#0e0f12]/90 via-45% to-[#0e0f12]/25" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0e0f12] via-transparent to-[#0e0f12]/40" />
-          </div>
+        {/* Multi-Discipline Tech & Product Studio Hero */}
+        <section
+          className="relative overflow-hidden bg-[#0e0f12] text-white"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)',
+            backgroundSize: '28px 28px'
+          }}
+        >
+          <div className="relative mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-between px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:min-h-[620px]">
+            <div className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+              <div className="max-w-[38rem] animate-rise">
+                <p className="inline-flex items-center gap-2 font-mono text-[12px] text-white/70">
+                  <span className="h-2 w-2 rounded-full bg-[#e85d2a]" aria-hidden="true" />
+                  <span>KeskinDev · Yazılım &amp; Teknoloji</span>
+                </p>
 
-          <div className="relative mx-auto flex min-h-[540px] max-w-[1200px] flex-col justify-between px-4 pb-10 pt-16 sm:px-6 sm:pt-24 lg:min-h-[620px]">
-            <div className="max-w-[38rem] animate-rise">
-              <p className="inline-flex items-center gap-2 font-mono text-[12px] text-white/70">
-                <span className="h-2 w-2 rounded-full bg-[#e85d2a]" aria-hidden="true" />
-                <span>KeskinDev · Seyir Games</span>
-              </p>
+                <h1 className="mt-5 text-[36px] font-medium leading-[1.06] tracking-[-0.03em] text-white sm:text-[52px] lg:text-[62px]">
+                  Mobil, web, otomasyon ve{' '}
+                  <span className="font-editorial font-normal text-[#f4ede4]">oyun teknolojileri</span>
+                </h1>
 
-              <h1 className="mt-5 text-[38px] font-medium leading-[1.05] tracking-[-0.03em] text-white sm:text-[54px] lg:text-[64px]">
-                Oyun, yazılım ve{' '}
-                <span className="font-editorial font-normal text-[#f4ede4]">dijital ürün</span>{' '}
-                stüdyosu
-              </h1>
+                <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-white/75 sm:text-[18px]">
+                  Fikirden canlı ürüne: mobil uygulamalar, bulut tabanlı web sistemleri, kurumsal otomasyonlar ve Seyir Games oyunları geliştiriyoruz.
+                </p>
 
-              <p className="mt-5 max-w-[33rem] text-[16px] leading-[1.6] text-white/75 sm:text-[18px]">
-                {home.subtitle ||
-                  'Seyir Games çatısında web ve mobil oyunlar, KeskinDev tarafında ise mobil uygulamalar, otomasyon sistemleri ve dijital içerikler geliştiriyoruz.'}
-              </p>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Link
+                    to="/uygulamalar"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e85d2a] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#cf4d1f] sm:w-auto"
+                  >
+                    <span>Projeleri incele</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </Link>
+                  <a
+                    href="#iletisim"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-6 text-[15px] font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
+                  >
+                    <span>İletişime geç</span>
+                  </a>
+                </div>
+              </div>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              {/* 3 Balanced Discipline Cards: Mobil, Web/Otomasyon, Oyun */}
+              <div className="animate-rise hidden gap-3 sm:grid sm:grid-cols-3 lg:justify-self-end" style={{ animationDelay: '90ms' }}>
                 <Link
-                  to="/oyunlar"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e85d2a] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#cf4d1f] sm:w-auto"
+                  to="/proje/ticko"
+                  className="group flex flex-col justify-between rounded-xl border border-white/15 bg-[#16181d] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1.5 hover:border-[#e85d2a]/80"
                 >
-                  <Gamepad2 className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                  <span>Oyunları keşfet</span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Mobil
+                  </span>
+                  <div className="mt-8">
+                    <div className="text-[15px] font-medium text-white group-hover:text-[#e85d2a]">TİCKO</div>
+                    <div className="mt-1 text-[12px] leading-snug text-white/60">Co-Focus odaları, notlar &amp; alarmlar</div>
+                  </div>
                 </Link>
+
                 <Link
-                  to="/uygulamalar"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-6 text-[15px] font-medium text-white transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto"
+                  to="/web-siteleri"
+                  className="group flex flex-col justify-between rounded-xl border border-white/15 bg-[#16181d] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1.5 hover:border-[#e85d2a]/80"
                 >
-                  <span>Uygulamalar</span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Web &amp; SaaS
+                  </span>
+                  <div className="mt-8">
+                    <div className="text-[15px] font-medium text-white group-hover:text-[#e85d2a]">Site Yönetimi &amp; Stokbi</div>
+                    <div className="mt-1 text-[12px] leading-snug text-white/60">Bulut otomasyon ve canlı portallar</div>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/oyun/ada-medeniyeti"
+                  className="group flex flex-col justify-between rounded-xl border border-white/15 bg-[#16181d] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1.5 hover:border-[#e85d2a]/80"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#e85d2a]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#e85d2a]" />
+                    Seyir Games
+                  </span>
+                  <div className="mt-8">
+                    <div className="text-[15px] font-medium text-white group-hover:text-[#e85d2a]">Ada Medeniyeti</div>
+                    <div className="mt-1 text-[12px] leading-snug text-white/60">Web ve mobil oyun stüdyosu</div>
+                  </div>
                 </Link>
               </div>
             </div>
 
-            {/* Bottom 4-column Architectural Index Strip */}
-            <div className="mt-14 grid grid-cols-2 border-t border-white/15 pt-6 sm:grid-cols-4">
+            {/* Bottom 4-column Live Animated Ticker Strip */}
+            <div className="mt-12 grid grid-cols-2 border-t border-white/15 pt-6 sm:grid-cols-4">
               {indexStrip.map((item, idx) => (
                 <Link
-                  key={item.num}
+                  key={item.label}
                   to={item.to}
-                  className={`group flex flex-col gap-1 py-2 transition-colors ${
+                  className={`group flex flex-col gap-0.5 py-2 transition-colors ${
                     idx > 0 ? 'sm:border-l sm:border-white/10 sm:pl-6' : ''
                   } ${idx < 3 ? 'pr-4' : ''}`}
                 >
-                  <span className="font-mono text-[11px] tabular-nums text-[#e85d2a]">{item.num}</span>
-                  <span className="text-[15px] font-medium text-white group-hover:text-[#f4ede4]">{item.label}</span>
-                  <span className="text-[13px] text-white/55">{item.note}</span>
+                  <span className="text-[26px] font-medium leading-none tracking-tight text-white group-hover:text-[#e85d2a]">
+                    <NumberTicker value={item.num} suffix={item.suffix} />
+                  </span>
+                  <span className="mt-1.5 text-[14px] font-medium text-white/90">{item.label}</span>
+                  <span className="text-[12px] text-white/50">{item.note}</span>
                 </Link>
               ))}
             </div>
@@ -311,11 +358,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 03 · Web Sitelerimiz (Architectural Numbered Index List) */}
+        {/* 03 · Web Sitelerimiz (Interactive Live Site Switcher) */}
         <section className="border-t border-black/[0.08] bg-[#f6f5f2] py-16 sm:py-24">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
             <Reveal>
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <span className="font-mono text-[12px] text-[#71717a]">03 · Canlı sistemler</span>
                   <h2 className="mt-1.5 text-[30px] font-medium tracking-[-0.025em] sm:text-[38px]">
@@ -326,39 +373,82 @@ export default function HomePage() {
                   to="/web-siteleri"
                   className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111214] hover:text-[#e85d2a]"
                 >
-                  <span>Detaylı vitrin</span>
+                  <span>Tüm canlı önizlemeler</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
               </div>
             </Reveal>
 
-            <div className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
-              {WEB_SITES.map((site, idx) => (
-                <a
-                  key={site.id}
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group grid items-center gap-3 py-5 transition-colors hover:bg-black/[0.02] sm:grid-cols-[48px_1.1fr_1fr_auto] sm:gap-6 sm:px-3"
-                >
-                  <span className="font-mono text-[12px] tabular-nums text-[#71717a]">0{idx + 1}</span>
-                  <div>
-                    <h3 className="text-[18px] font-medium text-[#111214] group-hover:text-[#e85d2a]">{site.name}</h3>
-                    <p className="mt-0.5 text-[14px] text-[#52525b]">{site.description}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[#71717a]">
-                    <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                      {site.status}
+            <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+              {/* Left: Interactive Selector List */}
+              <div className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
+                {WEB_SITES.map((site, idx) => {
+                  const isActive = idx === activeSiteIdx;
+                  return (
+                    <button
+                      key={site.id}
+                      type="button"
+                      onClick={() => setActiveSiteIdx(idx)}
+                      onMouseEnter={() => setActiveSiteIdx(idx)}
+                      className={`group flex w-full cursor-pointer items-center justify-between gap-4 px-3 py-4 text-left transition-colors ${
+                        isActive ? 'bg-white' : 'hover:bg-black/[0.02]'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-start gap-3.5">
+                        <span className={`mt-1 font-mono text-[12px] tabular-nums ${isActive ? 'text-[#e85d2a]' : 'text-[#71717a]'}`}>
+                          0{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <div className={`text-[17px] font-medium ${isActive ? 'text-[#111214]' : 'text-[#52525b] group-hover:text-[#111214]'}`}>
+                            {site.name}
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[12px] text-[#71717a]">
+                            {site.module} · {site.displayDomain}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
+                          isActive ? 'bg-[#e85d2a]' : 'bg-black/15'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right: Live Browser Viewport */}
+              <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
+                <div className="flex items-center justify-between gap-3 border-b border-black/[0.08] bg-[#f6f5f2] px-4 py-2.5">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-black/15" />
+                    <span className="ml-2 truncate font-mono text-[11px] text-[#52525b]">
+                      {activeSite.displayDomain}
                     </span>
-                    <span>·</span>
-                    <span>{site.displayDomain}</span>
                   </div>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-white text-[#111214] transition-colors group-hover:border-[#e85d2a] group-hover:bg-[#e85d2a] group-hover:text-white">
-                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
-                  </span>
-                </a>
-              ))}
+                  <a
+                    href={activeSite.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#e85d2a] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#cf4d1f]"
+                  >
+                    <span>Siteyi aç</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </a>
+                </div>
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0e0f12]">
+                  <iframe
+                    key={activeSite.id}
+                    src={activeSite.url}
+                    title={`${activeSite.name} canlı önizleme`}
+                    loading="lazy"
+                    sandbox="allow-scripts allow-same-origin"
+                    className="pointer-events-none absolute left-0 top-0 h-[800px] w-[1280px] origin-top-left scale-[0.46] border-0 bg-white sm:scale-[0.48]"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </section>
